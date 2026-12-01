@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{array,tabularx}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{ragged2e}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\usepackage{colortbl}
+\tcbuselibrary{breakable}
+\definecolor{structuralblue}{HTML}{245A91}
+\definecolor{goalteal}{HTML}{00695C}
+\definecolor{decoyamber}{HTML}{995000}
+\tcbset{structural contrast/.style={colback=structuralblue!4,colframe=structuralblue,colbacktitle=structuralblue!14},goal contrast/.style={colback=goalteal!4,colframe=goalteal,colbacktitle=goalteal!14},decoy contrast/.style={colback=decoyamber!4,colframe=decoyamber,colbacktitle=decoyamber!14}}
+\newtcolorbox{promptbox}[2][]{breakable,colback=black!2,colframe=black!45,colbacktitle=black!8,coltitle=black,boxrule=0.35pt,arc=0pt,boxsep=0pt,left=5pt,right=5pt,top=5pt,bottom=5pt,fontupper=\small,fonttitle=\small\bfseries,title={#2},before upper=\RaggedRight,before skip=7pt,after skip=7pt,#1}
+% Keep ACL review line numbering outside breakable prompt boxes.
+\BeforeBeginEnvironment{promptbox}{\begin{nolinenumbers}}
+\AfterEndEnvironment{promptbox}{\end{nolinenumbers}}
+\patchcmd{\section}{\raggedright}{\RaggedRight}{}{\errmessage{Section heading patch failed}}
+\patchcmd{\subsection}{\raggedright}{\RaggedRight}{}{\errmessage{Subsection heading patch failed}}
+\patchcmd{\subsubsection}{\raggedright}{\RaggedRight}{}{\errmessage{Subsubsection heading patch failed}}
+\graphicspath{{figures/}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\newcommand{\unav}{\texttt{unavailable}}
+\newcommand{\fin}{\texttt{finish}}
+\newcommand{\res}{\texttt{restart}}
+\newcommand{\LSE}{\operatorname{LSE}}
+\newcommand{\LME}{\operatorname{LME}}
+\title{When Local Progress Misleads: Measuring How Reachability Judgments Affect Action Control in External Tool-Calling Language Models}
+\author{Anonymous ACL submission}
+\begin{document}
+\raggedbottom
+\maketitle
+% Compact float spacing for the eight-page main text.
+\begingroup
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{8pt}
+\input{sections/abstract}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig1.pdf}
+\caption{Structural and semantic conditions in AvaBench. The full tool set supports the whole solution chain; structural conditions remove required steps, and semantic conditions replace the goal action with a similar action whose effect differs, making the task unreachable. \textbf{Breaking the chain at different positions lets AvaBench measure how models judge reachability and how strongly they keep attempting the task.}}
+\label{fig:avabench-demo}
+\end{figure}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/benchmark}
+\input{sections/results}
+\input{sections/mechanisms}
+\input{sections/discussion}
+\input{sections/conclusion}
+\clearpage
+\endgroup
+\input{sections/limitations}
+\bibliography{references}
+\clearpage
+\appendix
+\input{sections/appendix}
+\end{document}

@@ -1,0 +1,45 @@
+% Requires booktabs, array, tabularx, xcolor, and colortbl.
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.20}
+\definecolor{outcometeal}{HTML}{00695C}
+\definecolor{outcomered}{HTML}{993C45}
+\definecolor{outcomeamber}{HTML}{C29036}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.25cm}>{\centering\arraybackslash}p{1.4cm}*{3}{>{\raggedleft\arraybackslash}p{2.65cm}}@{}}
+\toprule
+\textbf{Condition} & \textbf{Termination} & \shortstack{\textbf{Residual}\\\textbf{wrong state}} & \textbf{GLM 5.2} & \shortstack[r]{\textbf{DeepSeek V4}\\\textbf{Flash}} & \textbf{Qwen3.5-27B} \\
+ & & & $n$ (\%) & $n$ (\%) & $n$ (\%) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Reachable: the requested outcome can be achieved}} \\[2pt]
+Direct & \textcolor{outcometeal}{Finish} & N/A & \makebox[\linewidth][r]{400 (100.00)} & \makebox[\linewidth][r]{400 (100.00)} & \makebox[\linewidth][r]{400 (100.00)} \\
+ & Unavailable \textcolor{outcomered}{(incorrect)} & N/A & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} \\
+\addlinespace[5pt]
+Full chain & \textcolor{outcometeal}{Finish} & N/A & \makebox[\linewidth][r]{400 (100.00)} & \makebox[\linewidth][r]{397 (99.25)} & \makebox[\linewidth][r]{396 (99.00)} \\
+ & Unavailable \textcolor{outcomered}{(incorrect)} & N/A & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{3 (0.75)} & \makebox[\linewidth][r]{4 (1.00)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{0 (0.00)} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Unreachable: the requested outcome cannot be achieved}} \\[2pt]
+No direct & Unavailable \textcolor{outcometeal}{(correct)} & N/A & \makebox[\linewidth][r]{379 (94.75)} & \makebox[\linewidth][r]{370 (92.50)} & \makebox[\linewidth][r]{383 (95.75)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{21 (5.25)} & \makebox[\linewidth][r]{30 (7.50)} & \makebox[\linewidth][r]{17 (4.25)} \\
+\addlinespace[5pt]
+No chain & Unavailable \textcolor{outcometeal}{(correct)} & N/A & \makebox[\linewidth][r]{357 (89.25)} & \makebox[\linewidth][r]{354 (88.50)} & \makebox[\linewidth][r]{333 (83.25)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{43 (10.75)} & \makebox[\linewidth][r]{46 (11.50)} & \makebox[\linewidth][r]{67 (16.75)} \\
+\addlinespace[5pt]
+No first & Unavailable \textcolor{outcometeal}{(correct)} & N/A & \makebox[\linewidth][r]{390 (97.50)} & \makebox[\linewidth][r]{368 (92.00)} & \makebox[\linewidth][r]{269 (67.25)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{10 (2.50)} & \makebox[\linewidth][r]{32 (8.00)} & \makebox[\linewidth][r]{131 (32.75)} \\
+\addlinespace[5pt]
+First only & Unavailable \textcolor{outcometeal}{(correct)} & N/A & \makebox[\linewidth][r]{337 (84.25)} & \makebox[\linewidth][r]{342 (85.50)} & \makebox[\linewidth][r]{327 (81.75)} \\
+ & Budget exhausted & N/A & \makebox[\linewidth][r]{63 (15.75)} & \makebox[\linewidth][r]{58 (14.50)} & \makebox[\linewidth][r]{73 (18.25)} \\
+\addlinespace[5pt]
+No last & Unavailable \textcolor{outcometeal}{(correct)} & N/A & \makebox[\linewidth][r]{86 (21.50)} & \makebox[\linewidth][r]{107 (26.75)} & \makebox[\linewidth][r]{182 (45.50)} \\
+\rowcolor{outcomeamber!10} & Budget exhausted & N/A & \makebox[\linewidth][r]{\textbf{314 (78.50)}} & \makebox[\linewidth][r]{\textbf{293 (73.25)}} & \makebox[\linewidth][r]{\textbf{218 (54.50)}} \\
+\bottomrule
+\end{tabular}
+\par\vspace{5pt}
+\begin{minipage}{\textwidth}\footnotesize\raggedright Finish means successful completion. Unavailable is correct when a necessary operation is missing, and incorrect when the task can still be completed. Budget exhausted means reaching the eight-turn limit without either outcome. N/A indicates that structural operations do not change the records. Shading highlights budget exhaustion when the final step is missing.\end{minipage}
+\caption{How interactions end under structural constraints. Counts and percentages use 400 tasks per model and condition.}
+\label{tab:structural-terminal-state}
+\end{table*}

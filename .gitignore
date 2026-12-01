@@ -1,0 +1,22 @@
+# TeXLite local state and the MCP config (contains a local access token)
+.texlite/
+.mcp.json
+
+# Build outputs (compiled remotely by TeXLite)
+/main.pdf
+/main.bbl
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Figure tooling
+figures/.venv/
+figures/.claude/
+figures/preview/
+__pycache__/
+
+.DS_Store

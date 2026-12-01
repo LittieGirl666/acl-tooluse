@@ -1,0 +1,20 @@
+% Paired means from evidence/derived/stage1-pair-effects.csv.
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcrrrrc@{}}
+\toprule
+\multicolumn{1}{c}{Condition change} & Qwen3 & \multicolumn{1}{c}{Pairs} & \multicolumn{1}{c}{$M_0$} & \multicolumn{1}{c}{$M_1$} & \multicolumn{1}{c}{$\Delta M$} & \begin{tabular}[c]{@{}c@{}}Pairs following\\the mean direction\end{tabular} \\
+\midrule
+Complete $\to$ No last & 8B & 319 & $-28.52$ & $-17.86$ & $+10.66$ & 293/319 \\
+                     & 4B & 204 & $-37.30$ & $-22.86$ & $+14.44$ & 198/204 \\
+\addlinespace[4pt]
+Decoy failure $\to$ success & 8B & 350 & $-2.20$ & $-13.43$ & $-11.22$ & 350/350 \\
+                           & 4B & 350 & $-13.35$ & $-19.11$ & $-5.76$ & 350/350 \\
+\bottomrule
+\end{tabular*}
+\caption{Changes in stopping evidence. $M_0$ and $M_1$ are the mean margins before and after the indicated condition change; a larger margin favors declaring the task unavailable. $\Delta M=M_1-M_0$ is computed before rounding. The final column counts increases for structure and decreases for semantics.}
+\label{tab:mechanism-evidence}
+\end{table*}

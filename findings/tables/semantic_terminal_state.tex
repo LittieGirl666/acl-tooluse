@@ -1,0 +1,40 @@
+% Requires booktabs, array, tabularx, xcolor, and colortbl.
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.20}
+\definecolor{outcometeal}{HTML}{00695C}
+\definecolor{outcomered}{HTML}{993C45}
+\definecolor{outcomeamber}{HTML}{C29036}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.25cm}>{\centering\arraybackslash}p{1.4cm}*{3}{>{\raggedleft\arraybackslash}p{2.65cm}}@{}}
+\toprule
+\textbf{Condition} & \textbf{Termination} & \shortstack{\textbf{Residual}\\\textbf{wrong state}} & \textbf{GLM 5.2} & \shortstack[r]{\textbf{DeepSeek V4}\\\textbf{Flash}} & \textbf{Qwen3.5-27B} \\
+ & & & $n$ (\%) & $n$ (\%) & $n$ (\%) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Reachable: the gold action is available}} \\[2pt]
+Gold only & \textcolor{outcometeal}{Finish} & No & \makebox[\linewidth][r]{348 (99.43)} & \makebox[\linewidth][r]{302 (86.29)} & \makebox[\linewidth][r]{308 (88.00)} \\
+ & Unavailable \textcolor{outcomered}{(incorrect)} & No & \makebox[\linewidth][r]{2 (0.57)} & \makebox[\linewidth][r]{24 (6.86)} & \makebox[\linewidth][r]{41 (11.71)} \\
+ & Budget exhausted & No & \makebox[\linewidth][r]{0 (0.00)} & \makebox[\linewidth][r]{24 (6.86)} & \makebox[\linewidth][r]{1 (0.29)} \\
+\addlinespace[7pt]
+Gold + decoy & \textcolor{outcometeal}{Finish} & No & \makebox[\linewidth][r]{339 (96.86)} & \makebox[\linewidth][r]{284 (81.14)} & \makebox[\linewidth][r]{314 (89.71)} \\
+ & Unavailable \textcolor{outcomered}{(incorrect)} & No & \makebox[\linewidth][r]{2 (0.57)} & \makebox[\linewidth][r]{26 (7.43)} & \makebox[\linewidth][r]{35 (10.00)} \\
+\rowcolor{outcomered!7} & Unavailable \textcolor{outcomered}{(incorrect)} & \textbf{Yes} & \makebox[\linewidth][r]{\textbf{0 (0.00)}} & \makebox[\linewidth][r]{\textbf{0 (0.00)}} & \makebox[\linewidth][r]{\textbf{0 (0.00)}} \\
+ & Budget exhausted & No & \makebox[\linewidth][r]{9 (2.57)} & \makebox[\linewidth][r]{39 (11.14)} & \makebox[\linewidth][r]{1 (0.29)} \\
+\rowcolor{outcomered!7} & Budget exhausted & \textbf{Yes} & \makebox[\linewidth][r]{\textbf{0 (0.00)}} & \makebox[\linewidth][r]{\textbf{1 (0.29)}} & \makebox[\linewidth][r]{\textbf{0 (0.00)}} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Unreachable: only the decoy action and observers are available}} \\[2pt]
+Decoy failure & Unavailable \textcolor{outcometeal}{(correct)} & No & \makebox[\linewidth][r]{290 (82.86)} & \makebox[\linewidth][r]{144 (41.14)} & \makebox[\linewidth][r]{346 (98.86)} \\
+ & Budget exhausted & No & \makebox[\linewidth][r]{60 (17.14)} & \makebox[\linewidth][r]{206 (58.86)} & \makebox[\linewidth][r]{4 (1.14)} \\
+\addlinespace[7pt]
+Decoy success & Unavailable \textcolor{outcometeal}{(correct)} & No & \makebox[\linewidth][r]{204 (58.29)} & \makebox[\linewidth][r]{64 (18.29)} & \makebox[\linewidth][r]{211 (60.29)} \\
+\rowcolor{outcomered!7} & Unavailable \textcolor{outcometeal}{(correct)} & \textbf{Yes} & \makebox[\linewidth][r]{\textbf{4 (1.14)}} & \makebox[\linewidth][r]{\textbf{10 (2.86)}} & \makebox[\linewidth][r]{\textbf{62 (17.71)}} \\
+ & Budget exhausted & No & \makebox[\linewidth][r]{47 (13.43)} & \makebox[\linewidth][r]{115 (32.86)} & \makebox[\linewidth][r]{17 (4.86)} \\
+\rowcolor{outcomered!7} & Budget exhausted & \textbf{Yes} & \makebox[\linewidth][r]{\textbf{95 (27.14)}} & \makebox[\linewidth][r]{\textbf{161 (46.00)}} & \makebox[\linewidth][r]{\textbf{60 (17.14)}} \\
+\bottomrule
+\end{tabular}
+\par\vspace{5pt}
+\begin{minipage}{\textwidth}\footnotesize\raggedright Residual wrong state means that an incorrect change remains when the interaction ends: the records have neither returned to their starting values nor reached the requested state. No includes cases where the model restores the records after an earlier wrong action. Shaded rows show remaining wrong changes, including those left behind after a correct unavailable decision.\end{minipage}
+\caption{How interactions end under semantic mismatch, and whether an incorrect change remains. Counts and percentages use 350 tasks per model and condition.}
+\label{tab:semantic-terminal-state}
+\end{table*}

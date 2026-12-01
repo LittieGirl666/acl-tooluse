@@ -1,0 +1,23 @@
+% Band estimates and control ratios from evidence/derived/stage2-*.csv.
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Paired replacement across late blocks}
+ & \multicolumn{2}{c}{Same-condition donors at L35} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Experiment & Qwen3 & Pairs & Blocks & \shortstack{Effect\\(logit)} & \shortstack{Recovery\\(\%)} & \shortstack{Matched/paired\\(\%)} & \shortstack{Random/paired\\(\%)} \\
+\midrule
+Structural & 8B & 87 & L21--35 & 28.20 & 82.75 & 0.55--2.02 & 0.63--3.17 \\
+(No last) & 4B & 87 & L20--35 & 21.97 & 75.36 & 0.31--0.91 & 1.69--3.04 \\
+\addlinespace[4pt]
+Semantic & 8B & 175 & L19--35 & 16.31 & 75.22 & 0.09--0.47 & 0.02--0.25 \\
+ & 4B & 175 & L18--35 & 13.21 & 70.36 & 0.00--0.18 & 0.11--0.37 \\
+\bottomrule
+\end{tabular*}
+\caption{Late-block effects and same-condition donor comparisons. Effects average directions and blocks within each pair, then weight task groups equally; recovery expresses the effect as a percentage of the original paired difference. L35 comparisons use 186 structural and 350 semantic pairs per model. Each range spans the two directions and divides the absolute donor-comparison effect by its corresponding L35 paired effect.}
+\label{tab:mechanism-interventions}
+\end{table*}

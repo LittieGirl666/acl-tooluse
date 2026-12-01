@@ -1,0 +1,8 @@
+\section{Limitations}
+\label{sec:limitations}
+
+Our evaluation covers three API models and two local models from one family. The tasks use synthetic enterprise environments, deterministic tools and fixed interaction budgets. Broader coverage of model families, application domains or longer real-world workflows is needed to establish how widely the observed patterns occur.
+
+The mechanistic analysis examines selected action scores and replaces full residual vectors at specific decision positions. It does not yet identify the individual features or circuits that encode reachability, or fully explain how their influence develops across an interaction. A more detailed account of the competition between stopping and continued exploration remains to be developed.
+
+We characterize the failure pattern and its connection to internal action preferences, but do not develop or evaluate a corrective agent policy or effective fine-tuning strategy. How to make stopping evidence more influential while preserving useful exploration remains an open question.

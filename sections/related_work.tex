@@ -1,0 +1,39 @@
+\section{Related Work}
+\label{sec:related}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}p{0.26\textwidth}*{6}{>{\centering\arraybackslash}X}@{}}
+\toprule
+& BFCL & ToolSandbox & ToolBeHonest & When2Call & ToolMaze & \\
+Evaluation Dimension & \citeauthor{patil2025bfcl} & \citeauthor{lu2025toolsandbox} & \citeauthor{zhang2024toolbehonest} & \citeauthor{ross2025when2call} & \citeauthor{zhu2026toolmaze} & \textbf{Ours} \\
+& (\citeyear{patil2025bfcl}) & (\citeyear{lu2025toolsandbox}) & (\citeyear{zhang2024toolbehonest}) & (\citeyear{ross2025when2call}) & (\citeyear{zhu2026toolmaze}) & \\
+\midrule
+Environment-grounded tasks & $\triangle$ & $\triangle$ & --- & $\checkmark$ & $\triangle$ & $\checkmark$ \\
+Controlled solution paths & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\checkmark$ & $\checkmark$ \\
+Explicit unreachable tasks & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Position-controlled omissions & --- & --- & --- & $\times$ & --- & $\checkmark$ \\
+Successful non-goal updates & --- & --- & $\times$ & $\times$ & --- & $\checkmark$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize\RaggedRight
+$\checkmark$: explicitly covered; $\triangle$: partial or weaker coverage; $\times$: outside the evaluated protocol; ---: not explicitly reported.
+In AvaBench's staged conditions, completion requires the prescribed target chain; removing a required step makes the goal unreachable. The last two rows denote dedicated contrasts: varying the missing step's position for the same goal, and executing a valid state update that does not fulfill that goal.
+\end{minipage}
+\caption{Reachability-related design in tool-use benchmarks.}
+\label{tab:benchmark-comparison}
+\end{table*}
+
+\paragraph{Evaluating tool-calling capabilities.}
+Function-calling evaluation covers invocation correctness and abstention \citep{patil2025bfcl}. Interactive benchmarks further assess dependencies between tools and whether execution achieves the required final state \citep{lu2025toolsandbox,yao2025taubench}. These complementary views measure whether agents can use tools reliably; AvaBench instead isolates how reachability judgments change when tool chains or execution effects no longer support the goal.
+
+\paragraph{Behavior under tool constraints and perturbations.}
+Under tool constraints, reliable behavior requires distinguishing recoverable execution errors from goals that the available operations cannot achieve. Restricted-tool and abstention studies show that recognizing unsolvable tasks and stopping promptly are distinct challenges \citep{zhang2024toolbehonest,luo2026agenticabstention}. Perturbation studies further expose over-trust in faulty outputs and ineffective recovery \citep{zhu2026toolmaze}. We connect these behavioral failures to controlled changes in missing-step position and successful wrong-state feedback, rather than evaluating recovery alone. Table~\ref{tab:benchmark-comparison} compares these benchmark designs with AvaBench.
+
+\paragraph{Interpreting tool-calling mechanisms.}
+Mechanistic analyses reveal competition between semantic relevance and structural matching \citep{liu2026toolirrelevance}, while tool identity can be decoded and steered in fixed-menu settings \citep{wu2026toolcalling}. Following evidence that patching results depend on intervention and metric choices \citep{zhang2024patching}, we distinguish full-action stopping evidence from a controlled action-token readout, asking why evidence of unreachability may fail to govern action selection.
