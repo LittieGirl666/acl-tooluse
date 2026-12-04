@@ -61,6 +61,7 @@ MODELS = {
     "claude-haiku-5-5": ("Claude-Haiku-5.5", "Haiku", "#56B4E9", "v"),
     "qwen3-8b": ("Qwen3-8B", "Qwen3-8B", "#000000", "P"),  # mechanism study only
 }
+# Models reported in the paper's behavioral results.
 BEHAVIOR_MODELS = ["deepseek-v4.1-flash", "glm-5.3", "qwen3.5-27b", "gpt-6-luna", "claude-haiku-5-5"]
 
 # Outcome classes (identity of the outcome, not of the model).

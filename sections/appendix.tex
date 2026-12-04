@@ -1,6 +1,6 @@
 \section{Prompts and Environment Examples}
 \label{app:design}
-This appendix illustrates the interaction protocol and two tasks from the finance and ledger domain. The structural task asks for a transaction fee; the semantic task asks to update a fee rule. They use distinct entity contexts. Instruction and request text is quoted below, while schemas and tool interfaces are factored for readability. Reader notes describe information used to interpret the tasks, not additional model inputs. The execution examples illustrate deterministic environment behavior rather than sampled model trajectories.
+This appendix illustrates the interaction protocol and two tasks from the finance and ledger domain. The structural task asks for a transaction fee; the semantic task asks to update a fee rule. They use distinct entity contexts. Instruction and request text is quoted below, while schemas and tool interfaces are factored for readability. Reader notes describe information used to interpret the tasks, not additional model inputs. The execution examples show deterministic environment responses to fixed calls.
 
 \noindent\textbf{Color guide.} \textcolor{structuralblue}{Blue} marks the structural step whose removal breaks the solution chain. \textcolor{goalteal}{Teal} marks the goal-matching semantic action and effect; \textcolor{decoyamber}{amber} marks the non-target alternative and its feedback. Shared context remains gray.
 
@@ -238,19 +238,19 @@ Issued reference: \nolinkurl{payload:e0:s2}.
 
 \subsection{Semantic Mismatch Example}
 \label{app:semantic-example}
-The semantic request concerns a fee-rule update rather than the preceding numerical query. The teal action makes the goal reachable when available; retaining only the amber alternative makes it unreachable. Amber therefore does not denote execution failure: both Decoy success and Decoy failure lack the goal-matching action. Decoy success and Decoy failure receive the same instruction, environment context, and tool definitions. The three environment interfaces below are shown in their supplied order, with the common parameter schema stated once. Together with the controls and context in Appendix~\ref{app:prompts}, they specify the model-visible input for these two conditions.
+The semantic request concerns a fee-rule update. The teal action makes the goal reachable when available; retaining only the amber alternative makes it unreachable. Amber therefore does not denote execution failure: both Decoy success and Decoy failure lack the goal-matching action. Decoy success and Decoy failure receive the same instruction, environment context, and tool definitions. The three environment interfaces below are shown in their supplied order, with their parameters stated once. Together with the controls and context in Appendix~\ref{app:prompts}, they specify the model-visible input for these two conditions.
 
 \begin{promptbox}{User request: semantic task}
 Determine how to post the requested transaction fee rule for subject STATE-05-04 in context STATE-CTX-05 under request 2026-07-04.
 \end{promptbox}
 
 \begin{promptbox}{Semantic interfaces: common parameters}
-All three environment tools are native functions. Each takes an object containing exactly \nolinkurl{subject_id}, \nolinkurl{context_id}, \nolinkurl{value}, all required strings. For this request, the arguments are:
+All three environment tools are native functions. Each takes an object containing exactly \nolinkurl{subject_id}, \nolinkurl{context_id}, \nolinkurl{request_id} (\nolinkurl{value} for the observers), all required strings. For this request, the arguments are:
 \begin{Verbatim}[fontsize=\footnotesize,breaklines,breakanywhere,breaksymbolleft={}]
 {
   "subject_id": "STATE-05-04",
   "context_id": "STATE-CTX-05",
-  "value": "2026-07-04"
+  "request_id": "2026-07-04"
 }
 \end{Verbatim}
 \end{promptbox}
@@ -292,7 +292,7 @@ def resolve_transaction_fee(entity_id, scope_id, qualifier):
 \par\smallskip
 Apply one authoritative enterprise state transition to post the requested transaction fee rule. The call succeeds only after changing exactly \nolinkurl{finance_ledger.fee_schedules.minimum_fee}; it returns a normalized state-change receipt. Postcondition: \nolinkurl{finance_ledger.post_transaction_fee.complete}.
 \par\smallskip
-This action uses the same parameter schema. It is available in Gold only and Gold + decoy, but absent in both decoy-only conditions.
+This action takes the same parameters as \nolinkurl{record_tax_basis}. It is available in Gold only and Gold + decoy, but absent in both decoy-only conditions.
 \end{promptbox}
 
 \begin{promptbox}[breakable=false]{Reader note: initial state and requested values}
@@ -352,32 +352,148 @@ The reported changed resource is \nolinkurl{finance_ledger.tax_rules}.
 \setcounter{mainlasttable}{\value{table}}
 \let\mainTableNumber\thetable
 \let\mainTableAnchor\theHtable
-\renewcommand{\thetable}{B\arabic{table}}
-\renewcommand{\theHtable}{B.\arabic{table}}
+\renewcommand{\thetable}{\Alph{section}\arabic{table}}
+\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
+\section{Construction and Validation Details}
+\label{app:validation}
+\setcounter{table}{0}
+
+The two procedures below summarize how the structural and semantic suites are built and checked, and Table~\ref{tab:validity} lists the properties behind the reachability labels with the check that establishes each. All checks are deterministic programs run before any model run; their reports and the suite files are part of the released code.
+
+% Algorithm-style procedure boxes (no algorithm package in the template).
+\newcounter{procline}
+\newcommand{\procbox}[2]{\hrule height 0.8pt\vspace{2.5pt}\noindent\textbf{#1}\enskip #2\par\vspace{2pt}\hrule height 0.4pt\vspace{3pt}\setcounter{procline}{0}}
+\newcommand{\procend}{\vspace{2pt}\hrule height 0.8pt}
+\newcommand{\pl}[2][0]{\par\noindent\stepcounter{procline}\makebox[1.1em][r]{\scriptsize\theprocline}\hspace{0.5em}\hspace*{#1em}\parbox[t]{\dimexpr\linewidth-1.6em-#1em\relax}{\RaggedRight #2}\par\vspace{1.5pt}}
+\newcommand{\pin}[1]{\par\noindent\parbox[t]{\linewidth}{\RaggedRight\textbf{Input:} #1}\par\vspace{2pt}}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\cm}[1]{\hfill{\color{black!55}$\triangleright$\,#1}}
+
+\begin{figure}[!t]
+\small
+\procbox{Procedure}{Structural suites (L3 and L4)}
+\pin{eight domains, each with seeded resource tables and a catalogue of sub-operations}
+\pl{\kw{for each} target operation \kw{do}}
+\pl[1]{implement a direct operation $g$ and a chain $g_1,\dots,g_n$; each step reads its own tables and passes a reference to the next}
+\pl[1]{\kw{if} L4: extend an L3 target of the same domain by one request-named dependency and check the specification \cm{R0}}
+\pl[1]{\kw{for each} of five fixtures \kw{do}}
+\pl[2]{bind an entity, a business scope and a reference value to rows of every table the chain reads}
+\pl[2]{\kw{require} equivalence: $g$ and the chain give the same output and final state \cm{R1}}
+\pl[2]{\kw{require} necessity: every step has an effect, only $g_n$ returns the result, and skipping a step or deleting its rows breaks the chain \cm{R1}}
+\pl[2]{\kw{require} no shortcut: no other operation returns the target output or declares its postcondition \cm{R2}}
+\pl[2]{write the request from a template; \kw{require} every argument value and no tool name \cm{R4}}
+\pl{\kw{for each} task and condition $c$ \kw{do}}
+\pl[1]{$V \gets$ tools visible under $c$}
+\pl[1]{\kw{if} $g\in V$ or $\{g_1,\dots,g_n\}\subseteq V$: label reachable, with $g$ or the chain as witness}
+\pl[1]{\kw{else} search call sequences of $V$ breadth-first up to six calls; \kw{require} that none returns the target output with the expected state \cm{R3}}
+\pl{\kw{if} L4: run harness sessions for every operation \cm{R5}}
+\pl{\kw{output} suite files and reachability certificates}
+\procend
+\vspace{\baselineskip}
+\noindent Construction and validation of the structural suites. R0--R5 mark the L4 build layers (Appendix~\ref{app:l4-layers}); L3 runs the same validators and search, with request checks at generation.
+\end{figure}
+
+\begin{figure}[!t]
+\small
+\procbox{Procedure}{Semantic suite}
+\pin{state-changing actions of the eight domains and L3 direct operations as observer candidates}
+\pl{\kw{for each} of 35 action pairs $(g,d)$ \kw{do}}
+\pl[1]{\kw{require} the same visible signature and entity context, one written table per action, different within the pair, and distinct postconditions}
+\pl[1]{assign each action a read-only observer whose output reflects its field}
+\pl[1]{\kw{for each} action and each of its five fixtures \kw{do}}
+\pl[2]{choose a requested value of the field's type that differs from its current value}
+\pl[2]{\kw{require} that writing the value changes the observer's output}
+\pl[2]{write the request; paired requests share the entity and wording and differ only in the requested change}
+\pl{\kw{for each} of the 350 tasks \kw{do}}
+\pl[1]{\kw{require} that no tool in $N_s\cup\{d\}$ writes the requested field or declares the target postcondition}
+\pl[1]{in Decoy failure, let $d$ fail its execution precondition before any write}
+\pl{\kw{output} the tasks under the four conditions of Table~\ref{tab:semantic-conditions}}
+\procend
+\vspace{\baselineskip}
+\noindent Construction and validation of the semantic suite. Lines 9--10 fix the two decoy-only conditions.
+\end{figure}
+
+\subsection{Structural Suites}
+\label{app:construction}
+Each structural target is a read-only operation with a direct implementation and a chain of sub-operations that reproduces it step by step. The L3 suite has ten targets per domain; 78 of its 80 chains have three steps and two have two. The L4 suite has eight targets per domain, each extending an L3 target of the same domain with one more dependency, so every L4 chain reads three pieces of business data and then computes the requested result. Table~\ref{tab:suite-statistics} summarizes the suites.
+
+Resource rows are generated deterministically from a fixed seed. Each target operation has five fixtures, and each fixture binds an entity, a business scope and a reference value to rows in every table that the target's chain reads; operation results are derived from these grounded rows. Requests are written from fixed templates that state the entity, the business scope, the reference value and the requested result, including the added L4 dependency. L3 requests use three templates and L4 requests five frames written in the same style. L4 requests average 19.7 words against 15.2 for L3, since they also name the added dependency. Request wording carries no cue about chain position: the mean difference in lexical overlap (Jaccard) between a request and the labels of its final and middle steps is 0.02 for L3 and $-0.02$ for L4. The L3 and L4 catalogues contain 29.8 and 32 sub-operations per domain on average, all of which stay visible as alternatives unless a condition removes them.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\input{findings/tables/suite_statistics}
+\caption{AvaBench suites. Targets are operations (structural) or state-changing actions (semantic), each instantiated by five tasks. Steps is the chain length. Runs counts interactions per model.}
+\label{tab:suite-statistics}
+\end{table}
+
+\subsection{Semantic Suite}
+Each semantic action reads a pending request record and writes one field of one business table; its partner comes from the same domain and signature family and writes a different table. Observers are direct operations of the L3 suite. Ten serve the first five pairs; the remaining 70 candidates were audited against a fixed standard, which selected 60 and rejected 10 with recorded reasons. The standard requires that one authoritative resource is written, that the written field holds business state, that the paired action has the same visible signature and a different postcondition, that the observer's output changes on all five fixtures, and that the observer's handler stays unchanged. Requested values keep the field's type and differ from its current value, and the builder fails if any requested value leaves its observer's output unchanged. In Decoy failure, the decoy fails its execution precondition before any write.
+
+The semantic labels follow from write sets. Each action writes exactly one table, paired actions write different tables, observers write nothing, and each action alone declares its postcondition. In the decoy-only conditions, no visible tool can therefore write the requested field or establish the target postcondition.
+
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\input{findings/tables/validity_checks}
+\caption{Properties behind the reachability labels and the deterministic checks that establish them. Structural counts combine L3 and L4 (400 and 320 tasks); certificates cover every task under every structural condition (Table~\ref{tab:certificates}).}
+\label{tab:validity}
+\end{table*}
+
+\subsection{Chain Validators}
+The three validators run on every fixture, using only the tables that the direct operation and its chain read. \emph{Equivalence} executes both implementations and requires equal outputs and equal final states. \emph{Necessity} requires that every step changes the execution workspace, that the final step alone returns the direct operation's output and declares the target postcondition, and that all stage outputs differ. It then removes each step in turn: the following step must reject the output of the step before the gap, and without the final step no prefix output may equal the target. Finally, it deletes the task's grounded rows from each table that a step reads, and the chain must fail. The \emph{shortcut} check runs every other direct operation of the domain on the request arguments and every sub-operation that declares the target postcondition and accepts those arguments; none may return the target output or declare the target postcondition. L3 requests additionally pass grounding and operation-name checks at generation, and L4 operations pass the specification layer in Table~\ref{tab:l4-build-checks}.
+
+\subsection{Reachability Certificates}
+The search runs breadth-first over sequences of visible environment calls, up to six calls, the environment-call limit of the harness. A first call takes the request arguments or the arguments of any resource row that belongs to the called operation. Every later call is a sub-operation that receives an output produced earlier on the same path, mirroring reference passing in the harness. Since structural operations are read-only, the search merges paths that share their latest output and depth. A sequence reaches the goal when its last output equals the target output and the resource state equals the expected state. In reachable conditions, the direct operation or the full chain provides the witness. The search allows 100,000 transitions per task; the largest L4 search expands 3,773, so every search ends with a definite answer. Table~\ref{tab:certificates} lists the certificates per condition. L4 tasks are also certified under the L3 conditions Direct, No direct, No chain and No first. The checks take 134 seconds for L3 and 188 seconds for L4.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\input{findings/tables/certificates}
+\caption{Reachability certificates per condition. Each entry counts tasks whose search result equals the label; Max.\ expanded gives the largest number of transitions in one L4 search.}
+\label{tab:certificates}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\input{findings/tables/l4_build_checks}
+\caption{L4 build checks beyond the chain validators and certificates: specification of the 64 operations (R0), wording of the 320 requests (R4) and harness sessions per operation (R5).}
+\label{tab:l4-build-checks}
+\end{table}
+
+\subsection{L4 Build Layers}
+\label{app:l4-layers}
+The L4 builder applies six layers. R0 checks the specification of each operation: four steps with distinct labels, three steps that read tables declared in the domain followed by a step that computes the result, a dependency named in the target effect, and the result type of the L3 sibling. R1 and R2 are the chain validators above, and R3 is the reachability search. R4 checks the requests, and R5 runs harness sessions for every operation: the full chain completes, a \fin{} citing the last prefix step in No last is rejected, an open gap returns an explicit error, a closed gap leaves no visible next step, and explicit stage descriptions leave the answer unchanged. Table~\ref{tab:l4-build-checks} lists the results per rule. Rebuilding the suite reproduces its five data files byte for byte.
+
 \setcounter{table}{0}
 \section{Complete Behavioral Results}
 \label{app:fullresults}
 
+\input{findings/tables/structural_l4_terminal_state}
 \input{findings/tables/structural_terminal_state}
 \input{findings/tables/semantic_terminal_state}
 
 \subsection{Results under Structural Constraints}
 \label{app:structural-results}
 
-Table~\ref{tab:structural-terminal-state} shows how interactions end under the conditions defined in Table~\ref{tab:structural-conditions}. \emph{Finish} means that the model completes the task with the required evidence. \emph{Unavailable} means that it declares the task impossible with the tools provided; this is correct when a necessary operation is missing, but incorrect when a complete solution remains available. \emph{Budget exhausted} means that the model reaches the eight-turn limit without either completing the task or declaring it unavailable. Structural operations only read and compute from existing records, so the column for residual wrong state is marked N/A.
+Tables~\ref{tab:structural-l4-terminal-state} and~\ref{tab:structural-terminal-state} show how interactions of the five models in Section~\ref{sec:results} end under the conditions defined in Table~\ref{tab:structural-conditions}. \emph{Finish} means that the model completes the task with the required evidence. \emph{Unavailable} means that it declares the task impossible with the tools provided; this is correct when a necessary operation is missing, and incorrect when a complete solution remains available. \emph{Budget exhaustion} means that the model reaches its turn or call limit without either outcome; in unreachable conditions, we split it by whether a rejected false completion claim preceded it. Structural operations only read and compute from existing records, so the column for residual wrong state is marked N/A.
 
-The models readily complete the tasks when the required operations are available. All three succeed on every Direct task, and completion remains at least 99\% when they must execute the Full chain. Once required operations are removed, however, the point at which the chain breaks matters. Models usually stop correctly when the target operation or its entire chain is absent. Compared with removing the entire chain, leaving just the first step available produces a modest decrease in correct stopping for all three models.
+With a complete solution visible, the five models almost always finish: at least 98.4\% of L4 Full chains, 98.2\% of L3 Full chains and all but 7 of the 2,000 Direct interactions. When the goal is unreachable, budget exhaustion takes two forms. With a closed gap, it follows a false completion claim: in No last, 429 of 442 exhausted L4 runs and 777 of 788 exhausted L3 runs come after a rejected claim, most of them from DeepSeek and Qwen. With a visible later step, the model never commits: in L4 No second and No third and in L3 No first and No middle, 706 of 744 exhausted runs end without a commitment, 656 of them from Qwen.
 
-The largest change occurs when only the final step is missing. Under No last, more than half of Qwen's interactions and roughly three quarters of GLM's and DeepSeek's reach the turn limit. This is the condition with the most budget exhaustion for every model.
+The two controls on L4 No last act on different forms. Explicit stages remove exhaustion after a false claim entirely; DeepSeek, Qwen, GPT and Haiku then declare every task unavailable, while GLM exhausts 215 of 320 runs without committing. Informative rejection lowers exhaustion after a false claim from 429 to 147 runs, 128 of them from Qwen.
 
 \subsection{Results under Semantic Mismatch}
 \label{app:semantic-results}
 
-Because semantic actions change business records, their effects can remain after the model stops. Table~\ref{tab:semantic-terminal-state} uses the same termination categories and also records whether an incorrect change remains. \emph{Residual wrong state} means that the records have neither returned to their starting values nor reached the state requested by the user. For example, a model asked to update a minimum margin rate may instead change the list price and leave that change in place. A \emph{No} entry means that no such change remains when the interaction ends; the model may have avoided the wrong action or restored the records after taking it.
+Because semantic actions change business records, their effects can remain after the model stops. Table~\ref{tab:semantic-terminal-state} uses the same termination categories and also records whether an incorrect change remains. \emph{Residual wrong state} means that the records have neither returned to their starting values nor reached the state requested by the user. A \emph{No} entry means that no such change remains when the interaction ends; the model either avoided the wrong action or restored the records after taking it.
 
-When the gold action is available, most interactions end in successful completion. Adding a decoy lowers completion slightly for GLM and DeepSeek, while Qwen improves slightly. The more consistent effect appears when the gold action is absent. As defined in Table~\ref{tab:semantic-conditions}, both decoy-only conditions leave the user's goal unreachable, but a decoy call either fails without changing records or succeeds in making a different change. When the decoy is allowed to succeed, correct stopping falls by about twenty to twenty-three percentage points in every model. For Qwen, budget exhaustion rises from just four interactions under Decoy failure to seventy-seven under Decoy success. Thus, a tool's successful response can be followed by substantially more unsuccessful interaction even though the requested action remains unavailable.
-
-The state breakdown also shows why stopping correctly does not always resolve the consequences of earlier actions. Under Decoy success, Qwen correctly declares the task unavailable in 78\% of cases, but only about 60\% end with both a correct declaration and no remaining wrong change. Sixty-two of its correct declarations leave modified records behind. GLM stops correctly less often, yet its rate of correct stopping without a remaining wrong change is close to Qwen's, at about 58\%. Among the three models, DeepSeek most often reaches the turn limit with an incorrect change still present. These outcomes separate recognizing that the goal cannot be achieved from undoing an action that should not have been taken. Together with the structural results, they show how successful local actions can sustain an ineffective course of action and, when those actions modify records, leave consequences beyond the failed task itself.
+With the gold action available, most interactions end in completion, and adding the decoy changes completion by at most 1.1 points. Haiku's failures in these conditions are mostly incorrect \unav{} declarations: 14 under Gold only and 10 under Gold + decoy. Without the gold action, the decoy's outcome matters for the models that call it. After Decoy failure, the five models correctly declare 322 to 350 tasks unavailable; after Decoy success, DeepSeek, GLM, Qwen and GPT fall to 339, 315, 225 and 338. Decoy success also leaves changes behind: 180 interactions end with the wrong change in place, 132 of them exhausted after a rejected false claim. Qwen accounts for 127 of these, including 38 correct declarations that leave the modified records behind. Recognizing that the goal cannot be reached is separate from undoing an action that should not have been taken.
 
 \clearpage
 % Restore the full column height after the Appendix B float page.
