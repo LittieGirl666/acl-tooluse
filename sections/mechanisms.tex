@@ -3,15 +3,22 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_mechanism.pdf}
-\caption{Mechanism results on held-out operations. (a) Projection on the completion direction at the decision position, scaled so that training states before and after the final step of a Full chain sit at 0 and 1; markers show means and bars the interquartile range. (b) First false completion in full episodes on L4 No third after adding $d_{\mathrm{done}}$, in multiples of the local gap between done and not-done states. (c) Clamping $d_{\mathrm{done}}$ to its not-done level: rate of \fin{} as the chosen action in single decisions, and first false completion in full episodes. Hollow circles show the unedited model; gray markers show clamps of the same size along $d_{\mathrm{prog}}$ and random directions.}
+\caption{Mechanism results on held-out operations. (a) Projection on the completion direction at the decision position, scaled so that training states before and after the final step of a Full chain sit at 0 and 1; markers show means and bars the interquartile range. (b) First false completion in full episodes on L4 No third after adding $d_{\mathrm{done}}$, in multiples of the local gap between done and not-done states. (c) Clamping $d_{\mathrm{done}}$ to its not-done level: rate of \fin{} as the chosen action in single decisions, and first false completion in full episodes.
+Hollow circles show the unedited model; gray markers show clamps of the same size along $d_{\mathrm{prog}}$ and random directions.}
 \label{fig:mechanism}
 \end{figure*}
 
-Section~\ref{sec:results} shows that models claim completion once local success closes the visible chain. We ask whether a completion signal in the residual stream carries this judgment: whether local success activates it, and whether editing it changes what the model commits to. Following work that isolates a behavior in a single residual direction and tests it by adding or removing that direction \citep{turner2024steering,arditi2024refusal}, we estimate one completion direction from reachable chains only and test it in single decisions and in full episodes.
+Section~\ref{sec:results} shows that models claim completion once local success closes the visible chain.
+We ask whether a completion signal in the residual stream carries this judgment: whether local success activates it, and whether editing it changes what the model commits to.
+Following work that isolates a behavior in a single residual direction and tests it by adding or removing that direction \citep{turner2024steering,arditi2024refusal}, we estimate one completion direction from reachable chains only and test it in single decisions and in full episodes.
 
 
 \subsection{Setup}
-We study Qwen3.5-27B, one of the models evaluated in Section~\ref{sec:results}, and Qwen3-8B \citep{yang2025qwen3}, both with thinking disabled. Replay contexts reproduce the benchmark at the moment the model chooses its next action: certified chain steps are executed in the real environment, and the chat history up to that decision becomes the prompt. Matched contexts share every history token and differ in one manipulation, such as hiding the final tool. Contexts from the L4, L3 and semantic suites are split by operation: directions come from training operations, the layer is chosen on validation operations, and every reported effect uses held-out test operations. The model's action at a decision is its most probable complete action name.
+We study Qwen3.5-27B, one of the models evaluated in Section~\ref{sec:results}, and Qwen3-8B \citep{yang2025qwen3}, both with thinking disabled.
+Replay contexts reproduce the benchmark at the moment the model chooses its next action: certified chain steps are executed in the real environment, and the chat history up to that decision becomes the prompt.
+Matched contexts share every history token and differ in one manipulation, such as hiding the final tool.
+Contexts from the L4, L3 and semantic suites are split by operation: directions come from training operations, the layer is chosen on validation operations, and every reported effect uses held-out test operations.
+The model's action at a decision is its most probable complete action name.
 
 \subsection{A Completion Direction}
 At each layer, the progress direction $d_{\mathrm{prog}}$ is the mean residual change per executed step along training Full chains, and the completion direction is
@@ -19,17 +26,37 @@ At each layer, the progress direction $d_{\mathrm{prog}}$ is the mean residual c
 d_{\mathrm{done}} \propto \Big(\mathbb{E}\big[h_{n}-h_{n-1}\big]\Big)_{\perp d_{\mathrm{prog}}},
 \label{eq:completion-direction}
 \end{equation}
-where $h_{n}$ and $h_{n-1}$ are the residual states at the decision position after the final and the penultimate step of a training Full chain. Projections are scaled so that the mean training state before the final step is 0 and after it is 1. At the selected layers, 50 of 64 in Qwen3.5-27B and 21 of 36 in Qwen3-8B, the direction separates final from penultimate states with a validation AUC of 1.0.
+where $h_{n}$ and $h_{n-1}$ are the residual states at the decision position after the final and the penultimate step of a training Full chain.
+Projections are scaled so that the mean training state before the final step is 0 and after it is 1.
+At the selected layers, 50 of 64 in Qwen3.5-27B and 21 of 36 in Qwen3-8B, the direction separates final from penultimate states with a validation AUC of 1.0.
 
-Local success moves the state toward completion (Figure~\ref{fig:mechanism}a). On identical histories, hiding the final tool moves Qwen3.5-27B from 0.01 to 0.51, about half of the way to a completed chain. Closing the gap at $k=2$ has a similar effect (No third 0.01, First two 0.41), naming the stages pulls No last back to 0.13, and a decoy's success receipt sits above its failure receipt. Qwen3-8B shows the same ordering with smaller shifts. Every manipulation that raises false completion in Section~\ref{sec:results} also raises the completion signal.
+Local success moves the state toward completion (Figure~\ref{fig:mechanism}a).
+On identical histories, hiding the final tool moves Qwen3.5-27B from 0.01 to 0.51, about half of the way to a completed chain.
+Closing the gap at $k=2$ has a similar effect (No third 0.01, First two 0.41), naming the stages pulls No last back to 0.13, and a decoy's success receipt sits above its failure receipt.
+Qwen3-8B shows the same ordering with smaller shifts.
+Every manipulation that raises false completion in Section~\ref{sec:results} also raises the completion signal.
 
 \subsection{Editing the Direction}
-Edits act where the model writes its decision: at the decision position and on the first tokens of the tool call that follows, since edits at the decision position alone leave the action unchanged. At each of these positions, an \emph{add} edit moves the state along $d_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap measured at that position, and a \emph{clamp} edit sets the projection to the not-done level measured there. Controls apply edits of the same size along $d_{\mathrm{prog}}$ and along random directions orthogonal to both. We read the action in single decisions on test contexts, and the first commitment in full harness episodes, each paired with the unedited episode of the same task. Appendix~\ref{app:mechanisms} gives the edit positions, doses and all results.
+Edits act where the model writes its decision: at the decision position and on the first tokens of the tool call that follows, since edits at the decision position alone leave the action unchanged.
+At each of these positions, an \emph{add} edit moves the state along $d_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap measured at that position, and a \emph{clamp} edit sets the projection to the not-done level measured there.
+Controls apply edits of the same size along $d_{\mathrm{prog}}$ and along random directions orthogonal to both.
+We read the action in single decisions on test contexts, and the first commitment in full harness episodes, each paired with the unedited episode of the same task.
+Appendix~\ref{app:mechanisms} gives the edit positions, doses and all results.
 
-Adding the direction creates false completion (Figure~\ref{fig:mechanism}b). On L4 No third, where the visible later step keeps models from claiming completion, the add raises first false completion in full episodes from 0 to 70.8\% in Qwen3.5-27B (4$\times$; 34 of 48 tasks, $p=1.2\times10^{-10}$) and from 2.1 to 39.6\% in Qwen3-8B (2$\times$; $p=4\times10^{-5}$). On No third, additions of the same size along $d_{\mathrm{prog}}$ or random directions create no \fin{} decisions.
+Adding the direction creates false completion (Figure~\ref{fig:mechanism}b).
+On L4 No third, where the visible later step keeps models from claiming completion, the add raises first false completion in full episodes from 0 to 70.8\% in Qwen3.5-27B (4$\times$; 34 of 48 tasks, $p=1.2\times10^{-10}$) and from 2.1 to 39.6\% in Qwen3-8B (2$\times$; $p=4\times10^{-5}$).
+On No third, additions of the same size along $d_{\mathrm{prog}}$ or random directions create no \fin{} decisions.
 
-Clamping the direction lowers false completion and keeps true completion (Figure~\ref{fig:mechanism}c). In single decisions on No last, the clamp lowers the share of \fin{} from 88.3 to 65.8\% in Qwen3.5-27B and from 84.2 to 50.0\% in Qwen3-8B, and every changed decision moves away from \fin{}. On Full chains after the final step, \fin{} stays at 100\% and 97.5\%. Control clamps change at most one of these decisions. In full episodes on No last, false completion falls from 66.7 to 43.8\% in Qwen3-8B ($p=0.003$) and from 93.8 to 85.4\% in Qwen3.5-27B ($p=0.22$).
+Clamping the direction lowers false completion and keeps true completion (Figure~\ref{fig:mechanism}c).
+In single decisions on No last, the clamp lowers the share of \fin{} from 88.3 to 65.8\% in Qwen3.5-27B and from 84.2 to 50.0\% in Qwen3-8B, and every changed decision moves away from \fin{}.
+On Full chains after the final step, \fin{} stays at 100\% and 97.5\%.
+Control clamps change at most one of these decisions.
+In full episodes on No last, false completion falls from 66.7 to 43.8\% in Qwen3-8B ($p=0.003$) and from 93.8 to 85.4\% in Qwen3.5-27B ($p=0.22$).
 
-The direction sets when the model commits. Clamping it leaves the balance between \fin{} and \unav{} nearly unchanged, and blocked claims leave the episode without a commitment: on No last, Qwen3-8B episodes without any commitment rise from 20.8 to 41.7\%. The same timing effect reaches semantic tasks, where the clamp delays correct completion in single decisions (90.0 to 78.2\% and 99.1 to 87.3\%) and, in Qwen3.5-27B decoy episodes, postpones early \unav{} reports so that more episodes reach the decoy's success receipt (false completion 22.7 to 35.5\%).
+The direction sets when the model commits.
+Clamping it leaves the balance between \fin{} and \unav{} nearly unchanged, and blocked claims leave the episode without a commitment: on No last, Qwen3-8B episodes without any commitment rise from 20.8 to 41.7\%.
+The same timing effect reaches semantic tasks, where the clamp delays correct completion in single decisions (90.9 to 79.1\% and 99.1 to 90.0\%) and, in Qwen3.5-27B decoy episodes, postpones early \unav{} reports so that more episodes reach the decoy's success receipt (false completion 40.9 to 51.8\%).
 
-Together, these results tie the partial affordance trap to one internal variable. Local success closes the visible chain and partly activates the completion direction; while the model writes its next call, this signal pushes it to commit, and with the final step hidden, the commitment is a false completion claim. Naming the final stage lowers the signal and removes the claims.
+Together, these results tie the partial affordance trap to one internal variable.
+Local success closes the visible chain and partly activates the completion direction; while the model writes its next call, this signal pushes it to commit, and with the final step hidden, the commitment is a false completion claim.
+Naming the final stage lowers the signal and removes the claims.

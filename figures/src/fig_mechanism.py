@@ -6,7 +6,8 @@
 (c) Clamp: d_done clamped to its not-done level, with norm-matched d_prog and random controls.
 
 Sources (AvaBench-Project/outputs/stage3_records):
-  10_features/<model>/directions/projections.csv, 10_features/<model>/selection/selection.json
+  10_features/<model>/directions/projections.csv (projections_layer<L>.csv in avabench/),
+  10_features/<model>/selection/selection.json
   20_matched/<model>/summary/matched_summary.json
 Output: figures/fig_mechanism.pdf, figures/data/fig_mechanism.csv
 """
@@ -51,8 +52,11 @@ def read_data() -> pd.DataFrame:
     for key in MECH:
         layer = json.loads((style.STAGE3 / "10_features" / key / "selection" / "selection.json").read_text())[
             "selected_layer"]
-        proj = pd.read_csv(style.STAGE3 / "10_features" / key / "directions" / "projections.csv",
-                           usecols=["suite", "split", "label", "layer", "proj_done"])
+        directions = style.STAGE3 / "10_features" / key / "directions"
+        source = directions / "projections.csv"  # all layers, full records only
+        if not source.exists():  # avabench/ snapshot keeps the selected layer
+            source = directions / f"projections_layer{layer}.csv"
+        proj = pd.read_csv(source, usecols=["suite", "split", "label", "layer", "proj_done"])
         proj = proj[proj.layer == layer]
         train = proj[proj.split == "train"]
         not_done = train[((train.suite == "l4") & (train.label == "full_s3"))

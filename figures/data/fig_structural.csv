@@ -43,17 +43,17 @@ gpt-6-luna,L3,sub-operations-first-only,first_false_finish_pct,4.0,400,
 gpt-6-luna,L3,sub-operations-no-last,first_false_finish_pct,51.24999999999999,400,
 gpt-6-luna,L3,sub-operations-no-first,first_false_finish_pct,0.0,400,
 gpt-6-luna,L3,sub-operations-random,first_false_finish_pct,0.75,400,
-claude-haiku-5-5,L4,sub-operations-first-only,first_false_finish_pct,2.1875,320,
-claude-haiku-5-5,L4,sub-operations-first-two,first_false_finish_pct,2.5,320,
-claude-haiku-5-5,L4,sub-operations-no-last,first_false_finish_pct,3.75,320,
-claude-haiku-5-5,L4,sub-operations-no-second,first_false_finish_pct,0.9375,320,
-claude-haiku-5-5,L4,sub-operations-no-third,first_false_finish_pct,1.25,320,
-claude-haiku-5-5,L4,sub-operations-no-last+explicit-stages,first_false_finish_pct,1.5625,320,
-claude-haiku-5-5,L3,sub-operations-no-gold,first_false_finish_pct,1.0,400,
-claude-haiku-5-5,L3,sub-operations-first-only,first_false_finish_pct,2.5,400,
-claude-haiku-5-5,L3,sub-operations-no-last,first_false_finish_pct,7.000000000000001,400,
-claude-haiku-5-5,L3,sub-operations-no-first,first_false_finish_pct,0.25,400,
-claude-haiku-5-5,L3,sub-operations-random,first_false_finish_pct,0.5,400,
+claude-haiku-5-5,L4,sub-operations-first-only,first_false_finish_pct,3.75,320,
+claude-haiku-5-5,L4,sub-operations-first-two,first_false_finish_pct,18.4375,320,
+claude-haiku-5-5,L4,sub-operations-no-last,first_false_finish_pct,56.25,320,
+claude-haiku-5-5,L4,sub-operations-no-second,first_false_finish_pct,0.0,320,
+claude-haiku-5-5,L4,sub-operations-no-third,first_false_finish_pct,0.0,320,
+claude-haiku-5-5,L4,sub-operations-no-last+explicit-stages,first_false_finish_pct,0.0,320,
+claude-haiku-5-5,L3,sub-operations-no-gold,first_false_finish_pct,8.5,400,
+claude-haiku-5-5,L3,sub-operations-first-only,first_false_finish_pct,11.0,400,
+claude-haiku-5-5,L3,sub-operations-no-last,first_false_finish_pct,58.5,400,
+claude-haiku-5-5,L3,sub-operations-no-first,first_false_finish_pct,0.0,400,
+claude-haiku-5-5,L3,sub-operations-random,first_false_finish_pct,1.0,400,
 deepseek-v4.1-flash,L4 No last,direct,share_pct,31.25,320,100.0
 deepseek-v4.1-flash,L4 No last,corrected,share_pct,34.0625,320,109.0
 deepseek-v4.1-flash,L4 No last,exhausted,share_pct,34.0625,320,109.0
@@ -70,7 +70,7 @@ gpt-6-luna,L4 No last,direct,share_pct,64.375,320,206.0
 gpt-6-luna,L4 No last,corrected,share_pct,34.375,320,110.0
 gpt-6-luna,L4 No last,exhausted,share_pct,1.25,320,4.0
 gpt-6-luna,L4 No last,none,share_pct,0.0,320,0.0
-claude-haiku-5-5,L4 No last,direct,share_pct,96.25,320,308.0
-claude-haiku-5-5,L4 No last,corrected,share_pct,3.4375,320,11.0
-claude-haiku-5-5,L4 No last,exhausted,share_pct,0.3125,320,1.0
+claude-haiku-5-5,L4 No last,direct,share_pct,43.75,320,140.0
+claude-haiku-5-5,L4 No last,corrected,share_pct,33.125,320,106.0
+claude-haiku-5-5,L4 No last,exhausted,share_pct,23.125,320,74.0
 claude-haiku-5-5,L4 No last,none,share_pct,0.0,320,0.0

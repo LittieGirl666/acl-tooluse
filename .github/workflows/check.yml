@@ -1,0 +1,24 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install figure dependencies
+        run: pip install -r figures/requirements.txt
+      - name: Data snapshot matches its manifest
+        run: python scripts/sync_data.py --verify
+      - name: Generated tables and plotted data match their scripts
+        # Figure PDFs embed system fonts and are compared by the local pre-push hook only.
+        run: python scripts/check_generated.py --no-pdf
+      - name: LaTeX sources (template, citations, references)
+        run: python scripts/check_tex.py
