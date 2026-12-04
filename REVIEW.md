@@ -24,7 +24,8 @@ their GitHub connectors. Review the diff of the pull request; leave the rest of 
 
 ## How to comment
 
-One comment per issue, anchored to the changed line when the connector allows it, in this form:
+Each line of `sections/*.tex` holds one sentence. Leave one comment per issue, anchored to the changed line when the
+connector allows it, in this form:
 
 > **[must-fix | should-fix | nit]** `sections/results.tex:32`: what is wrong. Evidence: source file and value.
 > Suggested text: the replacement.

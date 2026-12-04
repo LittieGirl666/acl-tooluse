@@ -30,3 +30,6 @@ else
     echo "pre-push: figures/.venv missing; skipped the generated-output check" >&2
 fi
 python3 scripts/check_tex.py >&2 || { echo "pre-push: LaTeX source check failed" >&2; exit 1; }
+if [ -f scripts/split_sentences.py ] && ! python3 scripts/split_sentences.py --check >/dev/null; then
+    echo "pre-push: note: some lines hold several sentences; scripts/split_sentences.py splits them" >&2
+fi
