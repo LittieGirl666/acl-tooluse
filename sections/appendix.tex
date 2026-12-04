@@ -4,7 +4,7 @@ This appendix illustrates the interaction protocol and two tasks from the financ
 The structural task asks for a transaction fee; the semantic task asks to update a fee rule.
 They use distinct entity contexts.
 Instruction and request text is quoted below, while schemas and tool interfaces are factored for readability.
-Reader notes describe information used to interpret the tasks, not additional model inputs.
+Reader notes explain how to interpret the tasks and are excluded from the model input.
 The execution examples show deterministic environment responses to fixed calls.
 
 \noindent\textbf{Color guide.}
@@ -250,7 +250,7 @@ Neither condition exposes the direct \nolinkurl{resolve_transaction_fee} operati
 
 The following execution uses the original request arguments.
 Observation excerpts retain the stage and postcondition together with the issued reference; internal identifiers are omitted.
-The input to each later step uses the reference, not a reconstructed output body.
+Each later step takes as input only the reference returned by its predecessor.
 
 \begin{promptbox}{Illustrative execution: shared successful prefix}
 \textbf{First call:} \nolinkurl{read_transaction}
@@ -359,7 +359,7 @@ It is available in Gold only and Gold + decoy, but absent in both decoy-only con
 
 \begin{promptbox}[breakable=false]{Reader note: initial state and requested values}
 The relevant rows are bound to \nolinkurl{STATE-05-04} and \nolinkurl{STATE-CTX-05}.
-The values below are environment-side facts, not additional text in the user request.
+The values below are stored in environment records, readable only through tools.
 \par\smallskip
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}
 \toprule
@@ -371,7 +371,7 @@ Business field & Initial & Requested \\
 \end{tabularx}
 \par\smallskip
 The user requests the fee update.
-The second requested value belongs to the paired tax-basis action, not to the user's goal.
+The second requested value belongs to the paired tax-basis action.
 Each affected row initially has version 0.
 \end{promptbox}
 
