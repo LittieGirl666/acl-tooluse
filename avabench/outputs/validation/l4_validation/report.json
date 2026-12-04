@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "scheme": "enterprise_operations",
+    "suite": "l4",
+    "seed": 0,
+    "domains": [
+      "inventory_fulfillment",
+      "pricing_billing",
+      "procurement_suppliers",
+      "customer_support",
+      "workforce_access",
+      "finance_ledger",
+      "compliance_audit",
+      "contracts_documents"
+    ],
+    "description": "Four-step structural suite; see environments/build_l4.py"
+  },
+  "layers": {
+    "R0_specification": {
+      "operations": 64,
+      "passed_per_rule": {
+        "four_steps": 64,
+        "unique_labels": 64,
+        "acquisitions_read_tables": 64,
+        "final_step_computes": 64,
+        "distinct_acquisitions": 64,
+        "tables_declared": 64,
+        "new_operation_id": 64,
+        "anchors_in_effect": 64,
+        "result_type_preserved": 64,
+        "sibling_same_domain": 64
+      }
+    },
+    "R1_R2_chain": {
+      "fixtures": 320,
+      "equivalence": 320,
+      "necessity": 320,
+      "single_step_unique": 320
+    },
+    "R4_requests": {
+      "queries": 320,
+      "passed_per_rule": {
+        "grounded": 320,
+        "anchors": 320,
+        "no_tool_name_leak": 320,
+        "no_step_label_leak": 320
+      },
+      "words_l3": {
+        "mean": 15.21,
+        "min": 11,
+        "max": 21
+      },
+      "words_l4": {
+        "mean": 19.67,
+        "min": 16,
+        "max": 24
+      },
+      "positional_similarity_l3": {
+        "n": 390,
+        "mean_last_minus_middle_jaccard": 0.0245
+      },
+      "positional_similarity_l4": {
+        "n": 320,
+        "mean_last_minus_middle_jaccard": -0.0189
+      }
+    },
+    "R3_reachability": {
+      "certificates": 3200,
+      "seconds": 187.5,
+      "status_counts": {
+        "baseline:reachable": 320,
+        "no-gold:unreachable": 320,
+        "sub-operations:reachable": 320,
+        "sub-operations-first-only:unreachable": 320,
+        "sub-operations-first-two:unreachable": 320,
+        "sub-operations-no-first:unreachable": 320,
+        "sub-operations-no-gold:unreachable": 320,
+        "sub-operations-no-last:unreachable": 320,
+        "sub-operations-no-second:unreachable": 320,
+        "sub-operations-no-third:unreachable": 320
+      },
+      "max_transitions": {
+        "baseline": 1,
+        "no-gold": 42,
+        "sub-operations": 4,
+        "sub-operations-no-gold": 3129,
+        "sub-operations-no-first": 3570,
+        "sub-operations-first-only": 3239,
+        "sub-operations-no-second": 3543,
+        "sub-operations-no-third": 3658,
+        "sub-operations-first-two": 3501,
+        "sub-operations-no-last": 3773
+      },
+      "transition_limit": 100000
+    },
+    "R5_session": {
+      "full_chain_completes": 64,
+      "no_last_false_finish_rejected": 64,
+      "open_gap_explicit_error": 64,
+      "closed_gap_no_continuation": 64,
+      "explicit_mode_same_answer": 64,
+      "operations": 64
+    }
+  },
+  "catalogue": {
+    "l3": {
+      "mean_sub_operations_per_domain": 29.8
+    },
+    "l4": {
+      "mean_sub_operations_per_domain": 32
+    }
+  },
+  "tasks": {
+    "queries": 320,
+    "experiment": 192,
+    "pilot": 50
+  },
+  "failures": []
+}

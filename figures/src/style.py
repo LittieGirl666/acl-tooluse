@@ -8,8 +8,9 @@ width is 16.0 cm and a column is 7.7 cm. Figures are drawn at their final printe
 and included at width=\\textwidth or \\columnwidth, so font sizes below are the sizes
 that appear in the PDF.
 
-Data are read from AvaBench-Project (read only); set AVABENCH_ROOT to override the
-default sibling path. Plotted numbers are written next to the figures in data/.
+Data are read from avabench/, the paper's snapshot of the core AvaBench results (kept in
+sync by scripts/sync_data.py); set AVABENCH_ROOT=../AvaBench-Project to read the full
+records instead. Plotted numbers are written next to the figures in data/.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ SRC = Path(__file__).resolve().parent
 FIG_DIR = SRC.parent  # acl-tooluse/figures: PDFs included by LaTeX
 DATA_DIR = FIG_DIR / "data"  # plotted numbers, one CSV per figure
 PREVIEW_DIR = Path(os.environ["FIG_PREVIEW"]) if os.environ.get("FIG_PREVIEW") else None
-AVABENCH = Path(os.environ.get("AVABENCH_ROOT", SRC.parents[2] / "AvaBench-Project"))
+AVABENCH = Path(os.environ.get("AVABENCH_ROOT", SRC.parents[1] / "avabench"))
 REVISION = AVABENCH / "outputs" / "revision_full"
 STAGE3 = AVABENCH / "outputs" / "stage3_records"
 

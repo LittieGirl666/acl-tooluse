@@ -1,0 +1,21 @@
+{
+  "chain_validators": {
+    "fixtures": 400,
+    "equivalence": 400,
+    "necessity": 400,
+    "single_step_unique": 400
+  },
+  "certificates": 3200,
+  "seconds": 133.6,
+  "status_counts": {
+    "baseline:reachable": 400,
+    "no-gold:unreachable": 400,
+    "sub-operations-first-only:unreachable": 400,
+    "sub-operations-no-first:unreachable": 400,
+    "sub-operations-no-gold:unreachable": 400,
+    "sub-operations-no-last:unreachable": 400,
+    "sub-operations-random:unreachable": 400,
+    "sub-operations:reachable": 400
+  },
+  "failures": []
+}
