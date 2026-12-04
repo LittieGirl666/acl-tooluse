@@ -1,8 +1,12 @@
 \section{Limitations}
 \label{sec:limitations}
 
-Our behavioral evaluation covers five models from different families, and the mechanistic analysis covers two Qwen models with thinking disabled. The tasks use synthetic enterprise environments with deterministic tools and fixed interaction budgets. Longer real-world workflows, noisy tools and open-ended goals would show how far the partial affordance trap extends.
+Our behavioral evaluation covers five models from different families, and the mechanistic analysis covers two Qwen models with thinking disabled.
+The tasks use synthetic enterprise environments with deterministic tools and fixed interaction budgets.
+Longer real-world workflows, noisy tools and open-ended goals would show how far the partial affordance trap extends.
 
-The mechanistic analysis locates one completion direction in the residual stream and edits it where the model writes its action. The features and circuits that compute this signal, and the route by which stage descriptions lower it, remain to be traced.
+The mechanistic analysis locates one completion direction in the residual stream and edits it where the model writes its action.
+The features and circuits that compute this signal, and the route by which stage descriptions lower it, remain to be traced.
 
-Clamping the direction delays commitment, and blocked claims often end without any commitment. We test two interface controls, explicit stages and informative rejection; policies or training methods that turn blocked claims into correct unavailability declarations are left to future work.
+Clamping the direction delays commitment, and blocked claims often end without any commitment.
+We test two interface controls, explicit stages and informative rejection; policies or training methods that turn blocked claims into correct unavailability declarations are left to future work.

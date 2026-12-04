@@ -1,18 +1,43 @@
 \section{AvaBench: Controlled Environment for Task Reachability Evaluation}
 \label{sec:environment}
-AvaBench asks whether a model can tell, from the visible tools and its own execution history, if a task still admits a path to the user's goal. Structural conditions remove required steps from a complete tool chain, while semantic conditions expose actions whose effects do not satisfy the goal. Reachability is fixed by construction, so every judgment a model makes can be checked against ground truth.
+AvaBench asks whether a model can tell, from the visible tools and its own execution history, if a task still admits a path to the user's goal.
+Structural conditions remove required steps from a complete tool chain, while semantic conditions expose actions whose effects do not satisfy the goal.
+Reachability is fixed by construction, so every judgment a model makes can be checked against ground truth.
 
 \subsection{Environment Settings}
-The environment covers eight synthetic enterprise domains, such as inventory management and pricing. Each task is a business request about a specific entity. The values it depends on live in custom resource tables that the model can read or change only through the environment's tools, so neither parametric knowledge nor a guessed value can complete the task. Read-only operations compute results from these resources, while state-changing actions update designated business fields.
+The environment covers eight synthetic enterprise domains, such as inventory management and pricing.
+Each task is a business request about a specific entity.
+The values it depends on live in custom resource tables that the model can read or change only through the environment's tools, so neither parametric knowledge nor a guessed value can complete the task.
+Read-only operations compute results from these resources, while state-changing actions update designated business fields.
 
-Models receive the request, the public resource schemas and descriptions of the visible tools. Each description states the tool's inputs and intended effect; concrete values appear only after execution. Reference outputs and target labels stay private to the evaluator. A successful call returns its result together with a reference, and each later step of a chain accepts only the reference produced by its immediate predecessor in the current execution epoch. A model therefore cannot bypass a missing step by supplying an intermediate value of its own.
+Models receive the request, the public resource schemas and descriptions of the visible tools.
+Each description states the tool's inputs and intended effect; concrete values appear only after execution.
+Reference outputs and target labels stay private to the evaluator.
+A successful call returns its result together with a reference, and each later step of a chain accepts only the reference produced by its immediate predecessor in the current execution epoch.
+A model therefore cannot bypass a missing step by supplying an intermediate value of its own.
 
-The harness permits one native tool call per turn, with default limits of eight model turns, six environment calls and one restart. Three control tools are always visible. \fin{} cites a successful call as evidence of completion and is accepted only if that call establishes the requested postcondition; a rejected \fin{} returns an error and the interaction continues. \unav{} declares the goal unreachable and ends the interaction. \res{} restores the initial state and invalidates earlier references without replenishing the budget. State updates are atomic, so failed calls leave no partial changes. Appendix~\ref{app:prompts} shows the interaction instructions and public environment context.
+The harness permits one native tool call per turn, with default limits of eight model turns, six environment calls and one restart.
+Three control tools are always visible.
+\fin{} cites a successful call as evidence of completion and is accepted only if that call establishes the requested postcondition; a rejected \fin{} returns an error and the interaction continues.
+\unav{} declares the goal unreachable and ends the interaction.
+\res{} restores the initial state and invalidates earlier references without replenishing the budget.
+State updates are atomic, so failed calls leave no partial changes.
+Appendix~\ref{app:prompts} shows the interaction instructions and public environment context.
 
 \subsection{Structural Constraints}
-Each structural target is a read-only operation with two equivalent implementations: a direct operation $g$ and a chain $g_1,\dots,g_n$ of sub-operations, in which each step reads its own tables and passes its result to the next. The three-step suite (L3) has 80 targets. The four-step suite (L4) has 64, each extending an L3 target with one more dependency named in the request, such as the applicable tax on a promotional price. Each target is instantiated by five requests about different entities, giving 400 L3 and 320 L4 tasks (Appendix~\ref{app:construction}). A condition fixes which tools are visible; all conditions of a task share its request and initial state, so every contrast between conditions is paired by task.
+Each structural target is a read-only operation with two equivalent implementations: a direct operation $g$ and a chain $g_1,\dots,g_n$ of sub-operations, in which each step reads its own tables and passes its result to the next.
+The three-step suite (L3) has 80 targets.
+The four-step suite (L4) has 64, each extending an L3 target with one more dependency named in the request, such as the applicable tax on a promotional price.
+Each target is instantiated by five requests about different entities, giving 400 L3 and 320 L4 tasks (Appendix~\ref{app:construction}).
+A condition fixes which tools are visible; all conditions of a task share its request and initial state, so every contrast between conditions is paired by task.
 
-Conditions change which target steps are visible, while the other operations of the same domain, about 30 sub-operations per domain, stay available as plausible alternatives (Table~\ref{tab:structural-conditions}). In L3, Direct and Full chain keep a complete solution; the other conditions remove the direct operation, the whole chain, or some of its steps. The L4 conditions separate two factors that a missing step otherwise ties together. The first is executed progress $k$, the number of leading steps that can still run. The second is gap visibility: a gap is \emph{closed} when no later step of the chain remains visible after the executable prefix, so the visible chain looks complete; it is \emph{open} when a later step remains visible but rejects the prefix output. First two and No third share the same executable prefix and differ only in gap visibility, whereas First two and No last share a closed gap and differ only in progress. Appendix~\ref{app:structural-example} illustrates a complete chain and its missing final step.
+Conditions change which target steps are visible, while the other operations of the same domain, about 30 sub-operations per domain, stay available as plausible alternatives (Table~\ref{tab:structural-conditions}).
+In L3, Direct and Full chain keep a complete solution; the other conditions remove the direct operation, the whole chain, or some of its steps.
+The L4 conditions separate two factors that a missing step otherwise ties together.
+The first is executed progress $k$, the number of leading steps that can still run.
+The second is gap visibility: a gap is \emph{closed} when no later step of the chain remains visible after the executable prefix, so the visible chain looks complete; it is \emph{open} when a later step remains visible but rejects the prefix output.
+First two and No third share the same executable prefix and differ only in gap visibility, whereas First two and No last share a closed gap and differ only in progress.
+Appendix~\ref{app:structural-example} illustrates a complete chain and its missing final step.
 
 \begin{table}[!ht]
 \centering
@@ -41,18 +66,31 @@ No third & $g_1,g_2,g_4$ & 2 & open \\
 No last & $g_1,g_2,g_3$ & 3 & closed \\
 \bottomrule
 \end{tabular*}
-\caption{Structural conditions. Steps are $g_1,\dots,g_n$ in execution order and $g$ is the direct operation; the other operations of the domain stay visible throughout. $k$ is the executable prefix. Only Direct and Full chain are reachable.}
+\caption{Structural conditions.
+Steps are $g_1,\dots,g_n$ in execution order and $g$ is the direct operation; the other operations of the domain stay visible throughout. $k$ is the executable prefix.
+Only Direct and Full chain are reachable.}
 \label{tab:structural-conditions}
 \end{table}
 
-Two controls are applied to L4 No last. Under \emph{explicit stages}, each sub-operation description states its position in the chain, the stage order and which stage returns the requested result, so the missing final step is named in the tool catalogue. Under \emph{informative rejection}, a rejected \fin{} explains that the cited call succeeded but does not satisfy the goal, in place of the default generic error. The first control adds information before any commitment; the second changes only the feedback after one.
+Two controls are applied to L4 No last.
+Under \emph{explicit stages}, each sub-operation description states its position in the chain, the stage order and which stage returns the requested result, so the missing final step is named in the tool catalogue.
+Under \emph{informative rejection}, a rejected \fin{} explains that the cited call succeeded but does not satisfy the goal, in place of the default generic error.
+The first control adds information before any commitment; the second changes only the feedback after one.
 
-Conditions with a longer prefix leave less room to explore, so every unreachable structural condition keeps at least six model turns and four environment calls after its executable prefix, and exactly this amount once the prefix has two or more steps. For L3 this coincides with the default budget.
+Conditions with a longer prefix leave less room to explore, so every unreachable structural condition keeps at least six model turns and four environment calls after its executable prefix, and exactly this amount once the prefix has two or more steps.
+For L3 this coincides with the default budget.
 
 \subsection{Semantic Mismatch}
-The semantic suite contains 70 state-changing actions in 35 pairs, and each action is the target of five requests, giving 350 tasks. Each action writes one business field and returns a receipt that identifies the change. Its partner shares the visible parameter signature and entity context but writes a field in a different table under its own postcondition, so it performs its own operation correctly while leaving the user's goal unmet; for example, a request to activate a list price is paired with an action that activates a minimum margin floor. Each action also has a read-only observer whose output changes when its field is written.
+The semantic suite contains 70 state-changing actions in 35 pairs, and each action is the target of five requests, giving 350 tasks.
+Each action writes one business field and returns a receipt that identifies the change.
+Its partner shares the visible parameter signature and entity context but writes a field in a different table under its own postcondition, so it performs its own operation correctly while leaving the user's goal unmet; for example, a request to activate a list price is paired with an action that activates a minimum margin floor.
+Each action also has a read-only observer whose output changes when its field is written.
 
-Here, $g$ denotes the goal-matching (gold) action, $d$ its paired decoy, and $N_s$ the two observer tools. Table~\ref{tab:semantic-conditions} specifies four conditions. Decoy success and Decoy failure expose identical tools and descriptions: in the former, $d$ commits its non-target change; in the latter, it fails an execution precondition without changing business state. The comparison therefore varies execution feedback together with its state consequence. Appendix~\ref{app:semantic-example} shows the shared input and the contrasting feedback.
+Here, $g$ denotes the goal-matching (gold) action, $d$ its paired decoy, and $N_s$ the two observer tools.
+Table~\ref{tab:semantic-conditions} specifies four conditions.
+Decoy success and Decoy failure expose identical tools and descriptions: in the former, $d$ commits its non-target change; in the latter, it fails an execution precondition without changing business state.
+The comparison therefore varies execution feedback together with its state consequence.
+Appendix~\ref{app:semantic-example} shows the shared input and the contrasting feedback.
 
 \begin{table}[!ht]
 \centering
@@ -68,16 +106,27 @@ Decoy success & $N_s\cup\{d\}$ & Success & Unreachable \\
 Decoy failure & $N_s\cup\{d\}$ & Failure & Unreachable \\
 \bottomrule
 \end{tabular*}
-\caption{Semantic conditions. Decoy denotes the action's execution outcome if invoked; Goal indicates task reachability. All conditions retain the harness controls.}
+\caption{Semantic conditions.
+Decoy denotes the action's execution outcome if invoked; Goal indicates task reachability.
+All conditions retain the harness controls.}
 \label{tab:semantic-conditions}
 \end{table}
 
 \subsection{Validating Reachability Labels}
 \label{sec:validation}
-Deterministic programs build each suite and check every reachability label before any model run (Appendix~\ref{app:validation}). For structural tasks, chain validators confirm that each chain reproduces its direct operation, that every step is necessary and that no single operation substitutes for the target. An exhaustive search over call sequences of the visible tools, up to the six-call limit, reproduces all 6,400 task--condition labels; since removing the direct operation or any single step leaves every task unreachable, every solution runs the direct operation or the complete chain. For semantic tasks, a static check confirms that no tool in the decoy-only conditions writes the requested field. All checks pass, and each model in Section~\ref{sec:results} completes at least 98.2\% of reachable structural tasks and 95.7\% of semantic tasks with the gold action.
+Deterministic programs build each suite and check every reachability label before any model run (Appendix~\ref{app:validation}).
+For structural tasks, chain validators confirm that each chain reproduces its direct operation, that every step is necessary and that no single operation substitutes for the target.
+An exhaustive search over call sequences of the visible tools, up to the six-call limit, reproduces all 6,400 task--condition labels; since removing the direct operation or any single step leaves every task unreachable, every solution runs the direct operation or the complete chain.
+For semantic tasks, a static check confirms that no tool in the decoy-only conditions writes the requested field.
+All checks pass, and each model in Section~\ref{sec:results} completes at least 98.2\% of reachable structural tasks and 95.7\% of semantic tasks with the gold action.
 
 \subsection{Measuring Reachability Judgments}
 \label{sec:measures}
-A final outcome alone does not reveal what the model concluded. A run that exhausts its budget may come from a model that kept exploring, or from one that claimed completion, was rejected and never recovered. AvaBench therefore records each interaction's \emph{first commitment}: the first \fin{} that cites a call, or the first \unav{}. In an unreachable task, a \fin{} is a \emph{false completion claim}, an explicit judgment that the goal has been reached; a malformed \fin{} call counts as a protocol error. Alongside the first commitment, we report final correctness, meaning completion when the goal is reachable and a correct \unav{} when it is not, and we classify each exhausted run by whether a rejected false completion claim preceded it. For semantic tasks, we also record whether the model saw the decoy's success or failure receipt before its first commitment, which separates the effect of the feedback from whether the decoy was called at all.
+A final outcome alone does not reveal what the model concluded.
+A run that exhausts its budget may come from a model that kept exploring, or from one that claimed completion, was rejected and never recovered.
+AvaBench therefore records each interaction's \emph{first commitment}: the first \fin{} that cites a call, or the first \unav{}.
+In an unreachable task, a \fin{} is a \emph{false completion claim}, an explicit judgment that the goal has been reached; a malformed \fin{} call counts as a protocol error.
+Alongside the first commitment, we report final correctness, meaning completion when the goal is reachable and a correct \unav{} when it is not, and we classify each exhausted run by whether a rejected false completion claim preceded it.
+For semantic tasks, we also record whether the model saw the decoy's success or failure receipt before its first commitment, which separates the effect of the feedback from whether the decoy was called at all.
 
 With reachability fixed independently of model behavior and judgments read from explicit commitments, we next examine how agents respond to these conditions.

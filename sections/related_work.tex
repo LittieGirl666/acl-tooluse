@@ -24,17 +24,27 @@ Successful non-goal updates & --- & --- & $\times$ & $\times$ & --- & $\checkmar
 \begin{minipage}{\textwidth}
 \footnotesize\RaggedRight
 $\checkmark$: explicitly covered; $\triangle$: partial or weaker coverage; $\times$: outside the evaluated protocol; ---: not explicitly reported.
-In AvaBench's staged conditions, completion requires the prescribed target chain; removing a required step makes the goal unreachable. Certified reachability labels are verified for every task and condition by deterministic checks over the tool implementations. The last two rows denote dedicated contrasts: varying the missing step's position for the same goal, and executing a valid state update that does not fulfill that goal.
+In AvaBench's staged conditions, completion requires the prescribed target chain; removing a required step makes the goal unreachable.
+Certified reachability labels are verified for every task and condition by deterministic checks over the tool implementations.
+The last two rows denote dedicated contrasts: varying the missing step's position for the same goal, and executing a valid state update that does not fulfill that goal.
 \end{minipage}
 \caption{Reachability-related design in tool-use benchmarks.}
 \label{tab:benchmark-comparison}
 \end{table*}
 
 \paragraph{Evaluating tool use.}
-Function-calling evaluation covers invocation correctness and abstention \citep{patil2025bfcl}, and interactive benchmarks add dependencies between tools and check whether execution reaches the required final state \citep{lu2025toolsandbox,yao2025taubench}. These benchmarks score whether calls are correct and whether the task is achieved. AvaBench fixes whether the task can be achieved at all and reads each interaction's first commitment, which records a false completion claim even when the model later recovers or exhausts its budget.
+Function-calling evaluation covers invocation correctness and abstention \citep{patil2025bfcl}, and interactive benchmarks add dependencies between tools and check whether execution reaches the required final state \citep{lu2025toolsandbox,yao2025taubench}.
+These benchmarks score whether calls are correct and whether the task is achieved.
+AvaBench fixes whether the task can be achieved at all and reads each interaction's first commitment, which records a false completion claim even when the model later recovers or exhausts its budget.
 
 \paragraph{Unreachable goals and stopping.}
-Several benchmarks include requests that the available tools cannot serve. ToolBeHonest tests solvability detection when necessary tools are missing or limited \citep{zhang2024toolbehonest}, When2Call tests when a model should admit that its tools cannot answer \citep{ross2025when2call}, and agentic abstention benchmarks find that agents often fail to stop, or stop late, when a task turns out to be infeasible during interaction \citep{luo2026agenticabstention,liu2026agentabstain}. Agents also over-trust corrupted tool outputs \citep{zhu2026toolmaze}, and coding agents claim success that their records do not support \citep{chen2026knowing}. AvaBench fixes reachability by construction and varies what makes a goal unreachable: the position and visibility of a missing step, or a decoy whose effect differs from the goal. This control links false completion claims to local success (Table~\ref{tab:benchmark-comparison}).
+Several benchmarks include requests that the available tools cannot serve.
+ToolBeHonest tests solvability detection when necessary tools are missing or limited \citep{zhang2024toolbehonest}, When2Call tests when a model should admit that its tools cannot answer \citep{ross2025when2call}, and agentic abstention benchmarks find that agents often fail to stop, or stop late, when a task turns out to be infeasible during interaction \citep{luo2026agenticabstention,liu2026agentabstain}.
+Agents also over-trust corrupted tool outputs \citep{zhu2026toolmaze}, and coding agents claim success that their records do not support \citep{chen2026knowing}.
+AvaBench fixes reachability by construction and varies what makes a goal unreachable: the position and visibility of a missing step, or a decoy whose effect differs from the goal.
+This control links false completion claims to local success (Table~\ref{tab:benchmark-comparison}).
 
 \paragraph{Interpreting tool-calling decisions.}
-Models invoke an irrelevant tool when the query's attributes fit its parameters and structural matching outweighs semantic checking \citep{liu2026toolirrelevance}; AvaBench's semantic decoys likewise share the visible signature of the goal action. Tool choice is linearly readable and steerable before generation \citep{wu2026toolcalling}, adding contrastive residual directions steers high-level behaviors \citep{turner2024steering,rimsky2024caa}, and refusal is mediated by a single direction \citep{arditi2024refusal}. Because patching results depend on intervention and metric choices \citep{zhang2024patching}, we estimate the completion direction from reachable chains only, edit it where the model writes its action, compare it with control directions of the same size and read its effect on first commitments in full episodes.
+Models invoke an irrelevant tool when the query's attributes fit its parameters and structural matching outweighs semantic checking \citep{liu2026toolirrelevance}; AvaBench's semantic decoys likewise share the visible signature of the goal action.
+Tool choice is linearly readable and steerable before generation \citep{wu2026toolcalling}, adding contrastive residual directions steers high-level behaviors \citep{turner2024steering,rimsky2024caa}, and refusal is mediated by a single direction \citep{arditi2024refusal}.
+Because patching results depend on intervention and metric choices \citep{zhang2024patching}, we estimate the completion direction from reachable chains only, edit it where the model writes its action, compare it with control directions of the same size and read its effect on first commitments in full episodes.
