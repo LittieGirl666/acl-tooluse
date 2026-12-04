@@ -71,5 +71,8 @@ git update-index --add --cacheinfo "100644,$readme,README.md"
 tree=$(git write-tree)
 commit=$(printf 'PDF preview: %s at %s\n' "$branch" "$head" | git commit-tree "$tree")
 unset GIT_INDEX_FILE
-git push -q -f origin "$commit:refs/heads/pdf-preview"
+if ! out=$(git push -q -f origin "$commit:refs/heads/pdf-preview" 2>&1); then
+    printf '%s\n' "$out" >&2
+    exit 1
+fi
 echo "PDF preview: https://github.com/$slug/blob/pdf-preview/previews/$name.pdf"
