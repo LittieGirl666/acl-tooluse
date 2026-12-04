@@ -18,6 +18,8 @@ LaTeX sources of the AvaBench paper (ACL format, anonymous review mode).
 1. Branch from `main`, one topic per branch: `text/<section>`, `fig/<name>`, `data/<change>`.
 2. Edit and compile with TeXLite, either in the TeXLite editor or with
    `python3 -m texlite compile <path-to-this-repo>` from the TeXLite checkout. TeX runs on the TeXLite server only.
+   The text keeps one sentence per line so that diffs and review comments address single sentences;
+   `python3 scripts/split_sentences.py` restores this layout without changing the PDF.
 3. Commit, then push with `scripts/push.sh`. It syncs `avabench/` from AvaBench-Project, regenerates the figures and
    tables, commits any change to them, compiles with TeXLite (0 errors required), pushes and publishes the PDF to the
    `pdf-preview` branch. It prints the preview link.
