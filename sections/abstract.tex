@@ -2,7 +2,7 @@
 On real-world tasks, large language models (LLMs) often invoke external tools to perform operations within a broader workflow or to retrieve information beyond their parametric knowledge, extending their capabilities without frequent parameter updates.
 A central question in this setting is whether models can use interaction histories and context to make reachability judgments when a task cannot be completed with the available tools.
 To investigate this, we develop a controlled framework for evaluating early reachability judgments when required operations are missing or available actions do not fulfill the user's goal.
-We further locate the internal signal behind these judgments: from complete tool chains alone, we estimate a completion direction in the residual stream and strengthen or suppress it where the model chooses its next action.
+We further estimate a completion direction in the residual stream from complete tool chains alone, and strengthen or suppress it where the model chooses its next action.
 Our experiments show that local progress in multi-step tool chains leads models to claim completion before the goal is reached, and a successful action with the wrong effect does the same.
-Local success partly activates the completion signal; strengthening it makes models claim completion even when a missing step is in plain view, while suppressing it reduces premature claims and leaves genuine completion intact.
+This direction is an intervenable link in feature space between local success and early completion commitment: local success partly activates it, strengthening it makes models claim completion even when a missing step is in plain view, and suppressing it reduces premature claims while leaving genuine completion intact.
 \end{abstract}

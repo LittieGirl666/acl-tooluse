@@ -118,6 +118,9 @@ These relations are the same in both examples.
 Both examples retain the three controls below.
 All parameters are required strings in an object; additional keys are disallowed.
 The default interaction limits are eight model turns, six environment calls, and one restart.
+Under the matched remaining budget, an unreachable structural condition with executable prefix $k$ receives $\max(8,k+6)$ model turns and $\max(6,k+4)$ environment calls.
+Only L4 No last and its two controls ($k=3$) exceed the default, with nine turns and seven calls.
+State updates are atomic, so failed calls leave no partial changes, and a malformed \fin{} call counts as a protocol error.
 
 \begin{promptbox}{Native control tools}
 \nolinkurl{harness_finish}
@@ -478,7 +481,7 @@ R0--R5 mark the L4 build layers (Appendix~\ref{app:l4-layers}); L3 runs the same
 \pl{\kw{for each} of the 350 tasks \kw{do}}
 \pl[1]{\kw{require} that no tool in $N_s\cup\{d\}$ writes the requested field or declares the target postcondition}
 \pl[1]{in Decoy failure, let $d$ fail its execution precondition before any write}
-\pl{\kw{output} the tasks under the four conditions of Table~\ref{tab:semantic-conditions}}
+\pl{\kw{output} the tasks under the four semantic conditions of Table~\ref{tab:conditions}}
 \procend
 \vspace{\baselineskip}
 \noindent Construction and validation of the semantic suite.
@@ -595,7 +598,7 @@ Rebuilding the suite reproduces its five data files byte for byte.
 \subsection{Results under Structural Constraints}
 \label{app:structural-results}
 
-Tables~\ref{tab:structural-l4-terminal-state} and~\ref{tab:structural-terminal-state} show how interactions of the five models in Section~\ref{sec:results} end under the conditions defined in Table~\ref{tab:structural-conditions}.
+Tables~\ref{tab:structural-l4-terminal-state} and~\ref{tab:structural-terminal-state} show how interactions of the five models in Section~\ref{sec:results} end under the conditions defined in Table~\ref{tab:conditions}.
 \emph{Finish} means that the model completes the task with the required evidence.
 \emph{Unavailable} means that it declares the task impossible with the tools provided; this is correct when a necessary operation is missing, and incorrect when a complete solution remains available.
 \emph{Budget exhaustion} means that the model reaches its turn or call limit without either outcome; in unreachable conditions, we split it by whether a rejected false completion claim preceded it.
@@ -636,3 +639,38 @@ Recognizing that the goal cannot be reached is separate from undoing an action t
 \let\theHtable\mainTableAnchor
 \setcounter{table}{\value{mainlasttable}}
 \input{sections/appendix_mechanisms}
+
+\section{Comparison with Related Benchmarks}
+\label{app:benchmark-comparison}
+Table~\ref{tab:benchmark-comparison} compares the reachability-related design of AvaBench with the tool-use benchmarks discussed in Section~\ref{sec:related}.
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}p{0.26\textwidth}*{6}{>{\centering\arraybackslash}X}@{}}
+\toprule
+& BFCL & ToolSandbox & ToolBeHonest & When2Call & ToolMaze & \\
+Evaluation Dimension & \citeauthor{patil2025bfcl} & \citeauthor{lu2025toolsandbox} & \citeauthor{zhang2024toolbehonest} & \citeauthor{ross2025when2call} & \citeauthor{zhu2026toolmaze} & \textbf{Ours} \\
+& (\citeyear{patil2025bfcl}) & (\citeyear{lu2025toolsandbox}) & (\citeyear{zhang2024toolbehonest}) & (\citeyear{ross2025when2call}) & (\citeyear{zhu2026toolmaze}) & \\
+\midrule
+Environment-grounded tasks & $\triangle$ & $\triangle$ & --- & $\checkmark$ & $\triangle$ & $\checkmark$ \\
+Controlled solution paths & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\checkmark$ & $\checkmark$ \\
+Explicit unreachable tasks & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Certified reachability labels & --- & --- & --- & --- & --- & $\checkmark$ \\
+Position-controlled omissions & --- & --- & --- & $\times$ & --- & $\checkmark$ \\
+Successful non-goal updates & --- & --- & $\times$ & $\times$ & --- & $\checkmark$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize\RaggedRight
+$\checkmark$: explicitly covered; $\triangle$: partial coverage; $\times$: outside the evaluated protocol; ---: not explicitly reported.
+Reachability labels in AvaBench are deterministically verified for every task and condition over the tool implementations.
+The bottom two rows denote dedicated contrasts: varying the missing step's position for the same goal, and executing a valid state update that does not fulfill that goal.
+\end{minipage}
+\caption{Reachability-related design in tool-use benchmarks.}
+\label{tab:benchmark-comparison}
+\end{table*}
+

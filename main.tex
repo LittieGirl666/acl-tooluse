@@ -5,6 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
+\usepackage[scaled=0.88]{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath,amssymb}
@@ -30,9 +31,9 @@
 \graphicspath{{figures/}}
 \setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
-\newcommand{\unav}{\texttt{unavailable}}
-\newcommand{\fin}{\texttt{finish}}
-\newcommand{\res}{\texttt{restart}}
+\newcommand{\unav}{\textsc{Unavailable}}
+\newcommand{\fin}{\textsc{Finish}}
+\newcommand{\res}{\textsc{Restart}}
 \newcommand{\LSE}{\operatorname{LSE}}
 \newcommand{\LME}{\operatorname{LME}}
 \title{When Local Progress Misleads: Measuring How Reachability Judgments Affect Action Control in External Tool-Calling Language Models}
@@ -55,6 +56,16 @@
 \caption{Structural and semantic conditions in AvaBench. The full tool set supports the whole solution chain; structural conditions remove required steps, and semantic conditions replace the goal action with a similar action whose effect differs, making the task unreachable. \textbf{Breaking the chain at different positions lets AvaBench measure how models judge reachability and how strongly they keep attempting the task.}}
 \label{fig:avabench-demo}
 \end{figure}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig2.pdf}\par\vspace{1pt}
+{\small\textbf{(a)}}\par\vspace{6pt}
+\includegraphics[width=\textwidth]{mechanism-ovarall.pdf}\par\vspace{1pt}
+{\small\textbf{(b)}}
+\caption{\textbf{(a)} Final and first-commitment accuracy of the five models across visible target tools $g$ (Direct), $g_1,g_2,g_3,g_4$ (Full chain), $g_1,g_2$ (First two), and $g_1,g_2,g_3$ (No last); the dashed line separates reachable from unreachable conditions, and the shaded gap ($\Delta$ at No last) counts corrected false completion claims.
+\textbf{(b)} Single-decision \fin{} shifts (pp) from baseline (\texttt{base}) after adding or clamping traced terminal feature $d_{\mathrm{done}}$ across structural (L3/L4) and semantic (Sem) contexts (Section~\ref{sec:mechanisms}); hatched bars ($^*$) mark semantic true completion, and $^{\dagger}$ marks Qwen3-8B adds with tool-call probability below 50\%.}
+\label{fig:behavior-overview}
+\end{figure*}
 \input{sections/introduction}
 \input{sections/related_work}
 \input{sections/benchmark}

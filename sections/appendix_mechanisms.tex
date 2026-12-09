@@ -15,7 +15,7 @@ The action readout scores every complete action name, namely \fin{}, \unav{}, \r
 \subsection{Directions and Layer Selection}
 \label{app:mechanism-directions}
 Directions use only reachable Full chains of 355 training tasks from L4 and L3.
-At every layer, $d_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per executed step, and $d_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $d_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
+At every layer, $d_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per non-final executed step, and $d_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $d_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
 The not-done and done references are the mean projections of the training penultimate and final states.
 Random control directions are unit vectors orthogonal to both.
 Layer selection excludes the final five layers, keeps the five layers that best separate final from penultimate validation states, and picks the one with the largest add effect on penultimate states minus clamp effect on completed states, measured on validation Full chains only.

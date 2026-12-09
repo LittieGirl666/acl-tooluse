@@ -45,6 +45,7 @@ Do not propose new experiments or rewrite unchanged text.
 | Mechanism (`fig:mechanism`) | `figures/fig_mechanism.pdf`, `figures/data/fig_mechanism.csv` | `fig_mechanism.py` | `outputs/stage3_records/10_features/<model>/`, `20_matched/<model>/summary/matched_summary.json` |
 | Terminal states (`tab:structural-l4-terminal-state`, `tab:structural-terminal-state`, `tab:semantic-terminal-state`) | `findings/tables/*terminal_state.tex`, `figures/data/tab_behavior.csv` | `tab_behavior.py` | `outputs/revision_full/<model>/*_cases.csv` |
 | Stage 3 edits (`tab:stage3-single`, `tab:stage3-episodes`) | `explainability/mechanism/tables/stage3_*.tex` | `tab_mechanism.py` | `outputs/stage3_records/20_matched/<model>/summary/matched_summary.json` |
+| Conditions and results (`tab:conditions`) | `findings/tables/conditions.tex`, `figures/data/tab_conditions.csv` | `tab_conditions.py` | `outputs/revision_full/<model>/*_cases.csv` |
 | Suites and validation (`tab:suite-statistics`, `tab:validity`, `tab:certificates`, `tab:l4-build-checks`) | `findings/tables/{suite_statistics,validity_checks,certificates,l4_build_checks}.tex`, `figures/data/tab_validation.csv` | `tab_validation.py` | `data/`, `outputs/validation/` |
 | Contrasts and p-values in the text | | | `results/revision/contrasts.csv` (difference, CI, exact McNemar p), `condition_summary.csv` |
 | Decoy exposure, recovery after a rejected claim | | | `results/revision/decoy_exposure.csv`, `recovery_usage.csv` |

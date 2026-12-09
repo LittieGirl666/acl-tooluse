@@ -23,7 +23,8 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = ["fig_structural", "fig_semantic", "fig_mechanism", "tab_behavior", "tab_mechanism", "tab_validation"]
+SCRIPTS = ["fig_structural", "fig_semantic", "fig_mechanism", "tab_behavior", "tab_mechanism", "tab_validation",
+           "tab_conditions"]
 OUTPUT_DIRS = ["figures", "figures/data", "findings/tables", "explainability/mechanism/tables"]
 
 

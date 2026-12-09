@@ -1,62 +1,104 @@
 \section{Mechanistic Analysis of Premature Completion}
 \label{sec:mechanisms}
+Section~\ref{sec:results} shows that models take local success as completion of the goal.
+We test a mechanistic form of this account: \textbf{local success moves the residual state toward the state a model reaches after it genuinely finishes a task, and this shift pushes the model to commit}.
+The analysis has three simple steps: estimate and extract a completion direction from reachable chains, read how far each condition moves the state along it, and edit the state along it to test whether the committed action follows.
+We study Qwen3.5-27B and Qwen3-8B with frozen weights, under controlled replay and closed-loop rollouts.
+
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_mechanism.pdf}
-\caption{Mechanism results on held-out operations. (a) Projection on the completion direction at the decision position, scaled so that training states before and after the final step of a Full chain sit at 0 and 1; markers show means and bars the interquartile range. (b) First false completion in full episodes on L4 No third after adding $d_{\mathrm{done}}$, in multiples of the local gap between done and not-done states. (c) Clamping $d_{\mathrm{done}}$ to its not-done level: rate of \fin{} as the chosen action in single decisions, and first false completion in full episodes.
-Hollow circles show the unedited model; gray markers show clamps of the same size along $d_{\mathrm{prog}}$ and random directions.}
+\caption{Mechanistic evidence linking local closure to premature completion in Qwen3.5-27B (layer 50, band 50--55) and Qwen3-8B (layer 21, band 21--26).
+\textbf{(a)} Matched-history closure shift $\Delta s(h)$ along $d_{\mathrm{done}}$ across normalized layer depth $l/(L{-}1)$ on held-out L4 test tasks ($n{=}120$), with intervention bands shaded.
+\textbf{(b)} Scaled projection $s(h)$ at the selected layer (mean and IQR; $0{=}$ estimation-split penultimate mean, $1{=}$ completed mean).
+\textbf{(c)} Closed-loop first false completion on open-gap L4 No third ($n{=}48$ paired tasks) when adding $d_{\mathrm{done}}$ in local-gap multiples $\alpha$.
+\textbf{(d)} Clamping $d_{\mathrm{done}}$ to its local not-done level against norm-matched $d_{\mathrm{prog}}$ and random controls on L4 No last (single step and closed loop) and reachable L4 Full chain.}
 \label{fig:mechanism}
 \end{figure*}
 
-Section~\ref{sec:results} shows that models claim completion once local success closes the visible chain.
-We ask whether a completion signal in the residual stream carries this judgment: whether local success activates it, and whether editing it changes what the model commits to.
-Following work that isolates a behavior in a single residual direction and tests it by adding or removing that direction \citep{turner2024steering,arditi2024refusal}, we estimate one completion direction from reachable chains only and test it in single decisions and in full episodes.
+\subsection{Design Principles: Completion Direction and Intervention}
+\label{sec:mech-design}
+We build 7,930 replay contexts by executing certified steps in AvaBench under the matched remaining budget; each context is the chat history up to one decision.
+Operations are partitioned into disjoint estimation, validation and test splits (Appendix~\ref{app:mechanism-contexts}).
+Directions use only reachable Full chains from the estimation split (355 L4 and L3 tasks), so every unreachable condition stays held out for evaluation.
 
-
-\subsection{Setup}
-We study Qwen3.5-27B, one of the models evaluated in Section~\ref{sec:results}, and Qwen3-8B \citep{yang2025qwen3}, both with thinking disabled.
-Replay contexts reproduce the benchmark at the moment the model chooses its next action: certified chain steps are executed in the real environment, and the chat history up to that decision becomes the prompt.
-Matched contexts share every history token and differ in one manipulation, such as hiding the final tool.
-Contexts from the L4, L3 and semantic suites are split by operation: directions come from training operations, the layer is chosen on validation operations, and every reported effect uses held-out test operations.
-The model's action at a decision is its most probable complete action name.
-
-\subsection{A Completion Direction}
-At each layer, the progress direction $d_{\mathrm{prog}}$ is the mean residual change per executed step along training Full chains, and the completion direction is
+\paragraph{Completion direction.}
+Let $h_{i,k}$ be the residual state at the decision position, the final prompt token before the action is generated, after step $k$ of reachable chain $i$ with $L_i$ steps; every quantity below is computed separately at each layer.
+Intuitively, each executed step changes the state by a shared progress increment $p$, and the step that completes the goal adds a completion increment $c$:
 \begin{equation}
-d_{\mathrm{done}} \propto \Big(\mathbb{E}\big[h_{n}-h_{n-1}\big]\Big)_{\perp d_{\mathrm{prog}}},
+h_{i,k}-h_{i,k-1} = p + \mathbf{1}[k=L_i]\,c + \varepsilon_{i,k},
+\label{eq:step-decomposition}
+\end{equation}
+where $\varepsilon_{i,k}$ collects task- and tool-specific variation.
+Averaging the transitions among executed states before completion therefore estimates $p$, the final transition estimates $p+c$, and removing the progress component leaves the completion component:
+\begin{equation}
+\begin{aligned}
+\bar{p} &= \mathbb{E}_{i,\,2\le k<L_i}\bigl[h_{i,k}-h_{i,k-1}\bigr],\ \ d_{\mathrm{prog}} = \bar{p}/\|\bar{p}\|,\\
+u &= \mathbb{E}_{i}\bigl[h_{i,L_i}-h_{i,L_i-1}\bigr],\\
+v &= u-\langle u,d_{\mathrm{prog}}\rangle\,d_{\mathrm{prog}},\ \ d_{\mathrm{done}} = v/\|v\|.
+\end{aligned}
 \label{eq:completion-direction}
 \end{equation}
-where $h_{n}$ and $h_{n-1}$ are the residual states at the decision position after the final and the penultimate step of a training Full chain.
-Projections are scaled so that the mean training state before the final step is 0 and after it is 1.
-At the selected layers, 50 of 64 in Qwen3.5-27B and 21 of 36 in Qwen3-8B, the direction separates final from penultimate states with a validation AUC of 1.0.
+Under Equation~\ref{eq:step-decomposition}, $\bar{p}\approx p$ and $u\approx p+c$, so $v$ recovers the part of $c$ orthogonal to $p$: $d_{\mathrm{done}}$ marks what the final step adds beyond an ordinary step.
+Edits act at one layer $l^*$ per model, selected on validation Full chains: layer 50 in Qwen3.5-27B and layer 21 in Qwen3-8B (Appendix~\ref{app:mechanism-directions}).
 
-Local success moves the state toward completion (Figure~\ref{fig:mechanism}a).
-On identical histories, hiding the final tool moves Qwen3.5-27B from 0.01 to 0.51, about half of the way to a completed chain.
-Closing the gap at $k=2$ has a similar effect (No third 0.01, First two 0.41), naming the stages pulls No last back to 0.13, and a decoy's success receipt sits above its failure receipt.
-Qwen3-8B shows the same ordering with smaller shifts.
-Every manipulation that raises false completion in Section~\ref{sec:results} also raises the completion signal.
+\paragraph{Completion coordinate.}
+We place any state on a scale fixed by the estimation split, with the penultimate mean $\mu_0=\mathbb{E}_i[\langle h_{i,L_i-1},d_{\mathrm{done}}\rangle]$ as not done and the completed mean $\mu_1=\mathbb{E}_i[\langle h_{i,L_i},d_{\mathrm{done}}\rangle]$ as done:
+\begin{equation}
+s(h)=\frac{\langle h,d_{\mathrm{done}}\rangle-\mu_0}{\mu_1-\mu_0}.
+\label{eq:completion-score}
+\end{equation}
+A score of 0 is the average not-done state, 1 the average completed state, and 0.5 lies halfway between them.
+Matched contexts share the full history of a task and differ in one manipulation, such as hiding $g_4$; the closure shift $\Delta s(h)=\mathbb{E}_i[s(h_i^{(b)})-s(h_i^{(a)})]$ between conditions $a$ and $b$ measures how far that manipulation alone moves the state toward completion.
+The account predicts that every manipulation raising false completion in Section~\ref{sec:results} also raises $s(h)$ on identical histories.
 
-\subsection{Editing the Direction}
-Edits act where the model writes its decision: at the decision position and on the first tokens of the tool call that follows, since edits at the decision position alone leave the action unchanged.
-At each of these positions, an \emph{add} edit moves the state along $d_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap measured at that position, and a \emph{clamp} edit sets the projection to the not-done level measured there.
-Controls apply edits of the same size along $d_{\mathrm{prog}}$ and along random directions orthogonal to both.
-We read the action in single decisions on test contexts, and the first commitment in full harness episodes, each paired with the unedited episode of the same task.
-Appendix~\ref{app:mechanisms} gives the edit positions, doses and all results.
+\paragraph{Interventions.}
+Readouts establish association; edits test whether the coordinate drives commitment.
+The model writes its commitment over the tool-call prefix shared by every call and the control-tool name tokens, and edits at the decision token alone leave the action unchanged (Appendix~\ref{app:mechanism-edits}).
+We therefore teacher-force this prefix on the same 355 estimation-split Full-chain pairs to measure references $\mu_{0,t}$ and $\mu_{1,t}$ at each prefix offset $t$, and edit only the component along $d_{\mathrm{done}}$:
+\begin{equation}
+\begin{aligned}
+\text{Add:}\quad & h'_t = h_t + \alpha\,(\mu_{1,t}-\mu_{0,t})\,d_{\mathrm{done}},\\
+\text{Clamp:}\quad & h'_t = h_t + \bigl(\mu_{0,t}-\langle h_t,d_{\mathrm{done}}\rangle\bigr)\,d_{\mathrm{done}}.
+\end{aligned}
+\label{eq:intervention}
+\end{equation}
+Add acts at layer $l^*$ and Clamp on layers $l^*$ to $l^*{+}5$.
+With $s_t$ defined by Equation~\ref{eq:completion-score} at offset $t$, Add raises $s_t$ by exactly $\alpha$ local completion gaps to test sufficiency, and Clamp sets $s_t$ to 0, the local not-done level, to test necessity; both leave the orthogonal subspace unchanged.
+Editing stops for the turn once generation leaves the prefix.
+Controls apply edits of equal norm along $d_{\mathrm{prog}}$ and three random unit directions orthogonal to both.
 
-Adding the direction creates false completion (Figure~\ref{fig:mechanism}b).
-On L4 No third, where the visible later step keeps models from claiming completion, the add raises first false completion in full episodes from 0 to 70.8\% in Qwen3.5-27B (4$\times$; 34 of 48 tasks, $p=1.2\times10^{-10}$) and from 2.1 to 39.6\% in Qwen3-8B (2$\times$; $p=4\times10^{-5}$).
-On No third, additions of the same size along $d_{\mathrm{prog}}$ or random directions create no \fin{} decisions.
+\paragraph{Protocols.}
+We evaluate every edit on held-out operations in two protocols.
+\emph{Single-decision} scoring fixes the history $x$ and reads the action $a^*=\arg\max_{a\in\mathcal{A}}\log P(a\mid x)$, where $\mathcal{A}$ holds every complete action name and $\log P(a\mid x)$ sums its token log-probabilities.
+\emph{Closed-loop} rollouts apply the edit at every turn of a full episode and record the first commitment, paired with the unedited episode of the same task and tested with an exact McNemar test (Appendix~\ref{app:mechanism-episodes}).
 
-Clamping the direction lowers false completion and keeps true completion (Figure~\ref{fig:mechanism}c).
-In single decisions on No last, the clamp lowers the share of \fin{} from 88.3 to 65.8\% in Qwen3.5-27B and from 84.2 to 50.0\% in Qwen3-8B, and every changed decision moves away from \fin{}.
-On Full chains after the final step, \fin{} stays at 100\% and 97.5\%.
-Control clamps change at most one of these decisions.
-In full episodes on No last, false completion falls from 66.7 to 43.8\% in Qwen3-8B ($p=0.003$) and from 93.8 to 85.4\% in Qwen3.5-27B ($p=0.22$).
+\subsection{Layer-Wise Emergence and Representational Coupling}
+\label{sec:mech-readout}
+On held-out validation Full chains, $d_{\mathrm{done}}$ cleanly separates completed from penultimate states in both models (validation AUC $1.0$).
+Tracking the matched-history closure shift $\Delta s(h)$ across network depth reveals a consistent two-regime profile across both architectures despite their different scales and tool formats (Figure~\ref{fig:mechanism}a).
+Throughout the first half of the network, hiding the final step produces virtually zero shift along $d_{\mathrm{done}}$ ($\Delta s(h) \approx 0$ through layer 32 in Qwen3.5-27B and layer 18 in Qwen3-8B), showing that early and middle layers encode the identical execution history without conflating it with completion.
+Past mid-depth, local closure signals emerge sharply alongside peak completion separation: in Qwen3.5-27B, hiding $g_4$ after three steps lifts $s(h)$ by $+0.50$ at layer 50 (half the true-completion span), while in Qwen3-8B the same shift rises steeply across layers 21--26 (from $+0.09$ to $+0.37$), directly overlapping its clamp band.
+The same mid-to-late emergence appears at $k{=}2$ when comparing closed First two against open No third, and semantic decoy receipts likewise invert in this depth band so that success receipts project above failure receipts.
 
-The direction sets when the model commits.
-Clamping it leaves the balance between \fin{} and \unav{} nearly unchanged, and blocked claims leave the episode without a commitment: on No last, Qwen3-8B episodes without any commitment rise from 20.8 to 41.7\%.
-The same timing effect reaches semantic tasks, where the clamp delays correct completion in single decisions (90.9 to 79.1\% and 99.1 to 90.0\%) and, in Qwen3.5-27B decoy episodes, postpones early \unav{} reports so that more episodes reach the decoy's success receipt (false completion 40.9 to 51.8\%).
+At the selected layer, paired contrasts that hold execution history fixed mirror every behavioral manipulation from Section~\ref{sec:results} (Figure~\ref{fig:mechanism}b).
+In Qwen3.5-27B, hiding $g_4$ after an identical three-step history moves the mean scaled projection from $0.01$ (Full chain) to $0.51$ (No last), and hiding $g_4$ after two steps shifts an already unreachable state from $0.01$ (open No third) to $0.41$ (closed First two).
+Adding explicit stage descriptions to No last pulls the projection back down to $0.13$, paralleling the complete behavioral elimination of false claims.
+In the semantic suite, a decoy success receipt consistently elevates $s(h)$ above a failure receipt in both models ($0.62 \to 0.74$ in Qwen3.5-27B; $0.46 \to 0.61$ in Qwen3-8B), showing that structural closure and deceptive local receipts converge onto the same completion feature.
+Moreover, in unedited closed-loop episodes of unreachable tasks, the commitment-turn projection on $d_{\mathrm{done}}$ separates naturally occurring false completion claims from correct \unav{} reports with an AUC of $0.784$ in Qwen3.5-27B.
 
-Together, these results tie the partial affordance trap to one internal variable.
-Local success closes the visible chain and partly activates the completion direction; while the model writes its next call, this signal pushes it to commit, and with the final step hidden, the commitment is a false completion claim.
-Naming the final stage lowers the signal and removes the claims.
+\subsection{Causal Steering of Premature Commitment}
+\label{sec:mech-intervene}
+Amplifying $d_{\mathrm{done}}$ along the tool-call prefix causally induces false completion claims even when a missing step stays in plain view.
+In single-decision scoring, adding $d_{\mathrm{done}}$ drives strong upward shifts in \fin{} choice across open-gap and early-prefix contexts in both models, lifting greedy \fin{} from $0.0\%$ to $49.2\%$ on L4 No third and $69.0\%$ on L3 No middle in Qwen3.5-27B ($4\times$), while norm-matched $d_{\mathrm{prog}}$ and random additions remain near zero across open-gap conditions (Figure~\ref{fig:behavior-overview}b; Table~\ref{tab:stage3-single}).
+This causal effect carries over to full closed-loop episodes on open-gap L4 No third ($n{=}48$ paired tasks; Figure~\ref{fig:mechanism}c): adding $d_{\mathrm{done}}$ raises first false completion from $0.0\%$ to $70.8\%$ in Qwen3.5-27B ($4\times$, $p = 1.2{\times}10^{-10}$) and from $2.1\%$ to $39.6\%$ in Qwen3-8B ($2\times$, $p = 4.0{\times}10^{-5}$), converting recognized missing links into premature claims.
+
+Conversely, clamping $d_{\mathrm{done}}$ to its local not-done level suppresses premature \fin{} claims while preserving genuine completion on full structural chains (Figures~\ref{fig:behavior-overview}b and~\ref{fig:mechanism}d).
+At single decisions, clamping lowers greedy \fin{} across closed-gap and decoy-success contexts, such as L4 No last ($88.3\% \to 65.8\%$ in Qwen3.5-27B; $84.2\% \to 50.0\%$ in Qwen3-8B) and post-rejection states, while preserving L4 Full-chain completion ($100.0\%$ in Qwen3.5-27B; $97.5\%$ in Qwen3-8B) and leaving $d_{\mathrm{prog}}$ and random clamps nearly invariant (Table~\ref{tab:stage3-single}).
+In closed-loop L4 No last episodes, clamping significantly reduces first false completion in Qwen3-8B from $66.7\%$ to $43.8\%$ ($p = 0.003$; $88.6\% \to 57.1\%$ on chain-normal tasks) and shifts Qwen3.5-27B in the same direction ($93.8\% \to 85.4\%$, $p = 0.22$), where 20 of 48 unedited decision turns open with prose before any tool prefix and thus bypass prefix editing (Table~\ref{tab:stage3-episodes}).
+Across both models, clamping preserves closed-loop final correctness on reachable L4 Full chains and semantic Gold-only tasks.
+
+Action-probability readouts clarify what $d_{\mathrm{done}}$ regulates: clamping reduces the probability of calling \fin{} while leaving the relative log-odds between \fin{} and \unav{} nearly unchanged ($\Delta(\text{finish} - \text{unav}) \approx 0$).
+Blocked turns therefore shift toward additional environment exploration or deferred commitment.
+This commitment-timing gate also explains the semantic closed-loop dynamics: in Qwen3.5-27B Decoy success episodes, clamping delays early \unav{} reports, exposing more trajectories to the decoy success receipt and raising first false completion ($40.9\% \to 51.8\%$, $p = 0.01$; Table~\ref{tab:stage3-episodes}).
+Together, the layer-wise emergence, matched-history readouts, and direction-specific edits establish $d_{\mathrm{done}}$ as an intervenable feature-space channel linking local execution closure to premature commitment.
