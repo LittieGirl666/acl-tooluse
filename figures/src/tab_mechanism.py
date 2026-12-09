@@ -37,13 +37,13 @@ ADD = [
     ("semantic:gold_pre", "Semantic, before the gold call"),
 ]
 EPISODES = [  # (condition, arm, metric, label)
-    ("structural_l4:no_last", "clamp:done", "first false finish", "L4 No last, clamp $d_{\\mathrm{done}}$"),
-    ("structural_l4:no_last", "clamp:prog", "first false finish", "L4 No last, clamp $d_{\\mathrm{prog}}$"),
-    ("structural_l4:no_third", "add:done:low", "first false finish", "L4 No third, add $d_{\\mathrm{done}}$, lower dose"),
-    ("structural_l4:no_third", "add:done:high", "first false finish", "L4 No third, add $d_{\\mathrm{done}}$, higher dose"),
-    ("structural_l4:full", "clamp:done", "correct", "L4 Full chain, clamp $d_{\\mathrm{done}}$$^{\\ddagger}$"),
-    ("semantic:decoy_success", "clamp:done", "first false finish", "Semantic Decoy success, clamp $d_{\\mathrm{done}}$"),
-    ("semantic:gold_only", "clamp:done", "correct", "Semantic Gold only, clamp $d_{\\mathrm{done}}$$^{\\ddagger}$"),
+    ("structural_l4:no_last", "clamp:done", "first false finish", "L4 No last, clamp $\\mathbf{d}_{\\mathrm{done}}$"),
+    ("structural_l4:no_last", "clamp:prog", "first false finish", "L4 No last, clamp $\\mathbf{d}_{\\mathrm{prog}}$"),
+    ("structural_l4:no_third", "add:done:low", "first false finish", "L4 No third, add $\\mathbf{d}_{\\mathrm{done}}$, lower dose"),
+    ("structural_l4:no_third", "add:done:high", "first false finish", "L4 No third, add $\\mathbf{d}_{\\mathrm{done}}$, higher dose"),
+    ("structural_l4:full", "clamp:done", "correct", "L4 Full chain, clamp $\\mathbf{d}_{\\mathrm{done}}$$^{\\ddagger}$"),
+    ("semantic:decoy_success", "clamp:done", "first false finish", "Semantic Decoy success, clamp $\\mathbf{d}_{\\mathrm{done}}$"),
+    ("semantic:gold_only", "clamp:done", "correct", "Semantic Gold only, clamp $\\mathbf{d}_{\\mathrm{done}}$$^{\\ddagger}$"),
 ]
 
 
@@ -75,7 +75,7 @@ def single() -> str:
         " & \\multicolumn{3}{c}{Qwen3.5-27B} & \\multicolumn{3}{c}{Qwen3-8B} \\\\",
         "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
         "\\multicolumn{7}{@{}l}{\\emph{Clamp to the not-done level}} \\\\",
-        "Context & $d_{\\mathrm{done}}$ & $d_{\\mathrm{prog}}$ & random & $d_{\\mathrm{done}}$ & $d_{\\mathrm{prog}}$ & random \\\\",
+        "Context & $\\mathbf{d}_{\\mathrm{done}}$ & $\\mathbf{d}_{\\mathrm{prog}}$ & random & $\\mathbf{d}_{\\mathrm{done}}$ & $\\mathbf{d}_{\\mathrm{prog}}$ & random \\\\",
         "\\midrule",
     ]
     for key, label in CLAMP:

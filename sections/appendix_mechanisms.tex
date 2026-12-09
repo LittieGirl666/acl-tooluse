@@ -8,15 +8,15 @@ This appendix gives the implementation of the analysis in Section~\ref{sec:mecha
 Replay contexts are built by executing certified target steps in the AvaBench environments; each context is the chat history up to one decision, under the matched remaining budget of Section~\ref{sec:environment}.
 The L4 suite contributes 12 context types for each of its 320 tasks: the Full chain after each step, the closed-gap conditions First only, First two and No last, the open-gap conditions No second and No third, No last with explicit stages, and No last after one rejected \fin{} with either rejection message.
 The L3 suite contributes six types for 390 tasks, and the semantic suite five types for 350 tasks: before and after the gold call, before the decoy call, and after its success or failure receipt.
-In total there are 7,930 contexts, split by operation into training, validation and test sets.
+In total there are 7,930 contexts, split by operation into estimation, validation and test sets.
 Both models run in bfloat16 with thinking disabled.
 The action readout scores every complete action name, namely \fin{}, \unav{}, \res{} and each environment tool, by its sequence log-probability, and the chosen action is the most probable one.
 
 \subsection{Directions and Layer Selection}
 \label{app:mechanism-directions}
-Directions use only reachable Full chains of 355 training tasks from L4 and L3.
-At every layer, $d_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per non-final executed step, and $d_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $d_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
-The not-done and done references are the mean projections of the training penultimate and final states.
+Directions use only reachable Full chains of 355 estimation-split tasks from L4 and L3.
+At every layer, $\mathbf{d}_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per non-final executed step, and $\mathbf{d}_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $\mathbf{d}_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
+The not-done and done references are the mean projections of the estimation-split penultimate and final states.
 Random control directions are unit vectors orthogonal to both.
 Layer selection excludes the final five layers, keeps the five layers that best separate final from penultimate validation states, and picks the one with the largest add effect on penultimate states minus clamp effect on completed states, measured on validation Full chains only.
 This gives layer 50 in Qwen3.5-27B and layer 21 in Qwen3-8B. Adds act at the selected layer, and clamps act on a band of six layers starting there.
@@ -24,12 +24,12 @@ This gives layer 50 in Qwen3.5-27B and layer 21 in Qwen3-8B. Adds act at the sel
 \subsection{Position-Matched Edits}
 \label{app:mechanism-edits}
 Every tool call begins with the same tokens, up to the prefix of the control-tool names: \texttt{<tool\_call>}, a newline and the opening of the function name in Qwen3.5-27B, and \texttt{<tool\_call>}, a newline and the JSON key \texttt{"name"} in Qwen3-8B. Edits cover the decision position and these path positions.
-For each position and layer, the not-done and done levels are measured by teacher-forcing the path on the training Full-chain pairs; at the decision position they reproduce the references above.
+For each position and layer, the not-done and done levels are measured by teacher-forcing the path on the estimation-split Full-chain pairs; at the decision position they reproduce the references above.
 A clamp sets the projection at each position to the not-done level of that position.
-An add moves the state along $d_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap of that position.
+An add moves the state along $\mathbf{d}_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap of that position.
 A tracker follows the path from the start of each turn, and the first token off the path ends editing for the turn.
 Doses come from a dose curve over $1\times$, $2\times$, $4\times$ and $8\times$ with same-size controls: $2\times$ and $4\times$ for Qwen3.5-27B and $1\times$ and $2\times$ for Qwen3-8B, with controls at the higher dose.
-Clamping a separate done-minus-not-done direction at every path position, in place of $d_{\mathrm{done}}$, blocks \fin{} in every probed Qwen3.5-27B context, true completion included, so all edits use $d_{\mathrm{done}}$.
+Clamping a separate done-minus-not-done direction at every path position, in place of $\mathbf{d}_{\mathrm{done}}$, blocks \fin{} in every probed Qwen3.5-27B context, true completion included, so all edits use $\mathbf{d}_{\mathrm{done}}$.
 
 \subsection{Episodes}
 \label{app:mechanism-episodes}
@@ -45,7 +45,7 @@ Replies without a tool call count as no commitment.
 \setlength{\tabcolsep}{5pt}
 \input{explainability/mechanism/tables/stage3_single}
 \caption{Single decisions on held-out test contexts: share of contexts whose chosen action is \fin{} (\%), unedited $\to$ edited.
-Controls are edits of the same size along $d_{\mathrm{prog}}$ and three random directions (mean of the three for clamps; range over all four controls for adds). $^{\dagger}$True completion.}
+Controls are edits of the same size along $\mathbf{d}_{\mathrm{prog}}$ and three random directions (mean of the three for clamps; range over all four controls for adds). $^{\dagger}$True completion.}
 \label{tab:stage3-single}
 \end{table*}
 

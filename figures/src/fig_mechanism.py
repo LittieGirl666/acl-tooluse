@@ -4,7 +4,7 @@
     layer depth for Qwen3.5-27B (64 layers) and Qwen3-8B (36 layers), with intervention
     bands shaded (L50-55 and L21-26).
 (b) Selected-layer readout: scaled projection on d_done at the decision position on held-out
-    test operations (0 = training not-done mean, 1 = training done mean).
+    test operations (0 = estimation-split not-done mean, 1 = estimation-split done mean).
 (c) Closed-loop add: first false completion on L4 No third against added d_done dose.
 (d) Clamp vs. controls: clamping d_done to its local not-done level compared against
     norm-matched d_prog and random controls on No last and Full chain.
@@ -204,7 +204,7 @@ def main() -> None:
     ax_a.set_ylim(-0.06, 0.72)
     ax_a.set_yticks([0.0, 0.2, 0.4, 0.6])
     ax_a.set_xlabel("Normalized layer depth $l / (L{-}1)$")
-    ax_a.set_ylabel("Closure shift $\\Delta s(h)$")
+    ax_a.set_ylabel("Closure shift $\\Delta s(\\mathbf{h})$")
     line_handles = [
         Line2D([], [], color=style.INK, lw=style.LINE + 0.1, ls="-", label="$k{=}3$: No last $-$ Full $s_3$"),
         Line2D([], [], color=style.INK, lw=style.LINE - 0.15, ls="--", alpha=0.85,
@@ -238,7 +238,7 @@ def main() -> None:
     ax_b.set_xlim(-0.35, 1.15)
     ax_b.set_xticks([0, 0.5, 1])
     ax_b.set_xticklabels(["0\nnot done", "0.5", "1\ndone"])
-    ax_b.set_xlabel("Scaled projection $s(h)$ on $d_{\\mathrm{done}}$", labelpad=1)
+    ax_b.set_xlabel("Scaled projection $s(\\mathbf{h})$ on $\\mathbf{d}_{\\mathrm{done}}$", labelpad=1)
     style.panel_title(ax_b, "b", "Selected-layer readout")
 
     # (c) add, closed loop
@@ -256,7 +256,7 @@ def main() -> None:
     ax_c.set_xlim(-0.3, 4.35)
     ax_c.set_ylim(-4, 82)
     ax_c.set_yticks([0, 20, 40, 60, 80])
-    ax_c.set_xlabel("Added $d_{\\mathrm{done}}$ (local gap $\\alpha$)")
+    ax_c.set_xlabel("Added $\\mathbf{d}_{\\mathrm{done}}$ (local gap $\\alpha$)")
     ax_c.set_ylabel("First false completion (%)")
     style.panel_title(ax_c, "c", "Closed-loop add: L4 No third")
 
@@ -295,7 +295,7 @@ def main() -> None:
     handles = style.model_handles(MECH, line=False) + [
         Line2D([], [], ls="none", marker="o", ms=style.MARKER, mfc="white", mec=style.MUTED, label="no edit"),
         Line2D([], [], ls="none", marker="x", ms=style.MARKER - 0.6, mew=0.8, color=style.MUTED,
-               label="$d_{\\mathrm{prog}}$ control"),
+               label="$\\mathbf{d}_{\\mathrm{prog}}$ control"),
         Line2D([], [], ls="none", marker="+", ms=style.MARKER - 0.2, mew=0.8, color=style.MUTED,
                label="random control")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.51, 0.992), ncol=5, columnspacing=1.3)
