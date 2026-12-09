@@ -39,6 +39,17 @@ Qwen3.5-27B decodes greedily with up to 4,096 generated tokens per turn.
 Qwen3-8B episodes that fail on chain calling before the decision are replayed with sampling for up to four attempts, and edited episodes reuse the seed of the accepted unedited attempt.
 Replies without a tool call count as no commitment.
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_mechanism_appendix.pdf}
+\caption{Complete two-model spatiotemporal, coupling, and causal evidence for Qwen3.5-27B and Qwen3-8B across held-out L4 and semantic contexts.
+\textbf{(a--b)} Matched-history closure shift $\Delta s(\mathbf{h})$ along $\mathbf{d}_{\mathrm{done}}$ across normalized layer depth (decile bins and continuous curves with intervention bands shaded).
+\textbf{(c)} Selected-layer readout matrix pairing completion score $s(\mathbf{h})$ with unedited \fin{} probability across controlled L4 steps and semantic receipts.
+\textbf{(d)} Direct coupling between $s(\mathbf{h})$ and \fin{} probability in Qwen3.5-27B across controlled L4 states.
+\textbf{(e--f)} Closed-loop amplification on open-gap L4 No third and clamping against norm-matched $\mathbf{d}_{\mathrm{prog}}$ and random controls on closed-gap L4 No last and reachable Full chains.}
+\label{fig:mechanism-appendix}
+\end{figure*}
+
 \begin{table*}[!t]
 \centering
 \footnotesize
