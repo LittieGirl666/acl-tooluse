@@ -204,8 +204,7 @@ def semantic() -> str:
                   "Counts and percentages use 350 tasks per model and condition.", label)
 
 
-COLOR_NOTE = ("Blue cells agree with a regularity stated in Section~\\ref{sec:results} and pink cells depart from it; "
-              "uncolored cells carry no stated regularity.")
+COLOR_NOTE = "Blue cells agree with a regularity stated in Section~\\ref{sec:results}."
 STRUCT_BASE = ("Finish means successful completion. Unavailable is correct when a necessary operation is missing, and "
                "incorrect when the task can still be completed. Budget exhaustion means reaching the turn or call limit "
                "without either outcome; for unreachable conditions it is split by whether a rejected false completion "
