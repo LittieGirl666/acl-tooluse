@@ -516,6 +516,7 @@ Runs counts interactions per model.}
 \end{table}
 
 \subsection{Semantic Suite}
+\label{app:semantic-suite}
 Each semantic action reads a pending request record and writes one field of one business table; its partner comes from the same domain and signature family and writes a different table.
 Observers are direct operations of the L3 suite.
 Ten serve the first five pairs; the remaining 70 candidates were audited against a fixed standard, which selected 60 and rejected 10 with recorded reasons.
@@ -539,6 +540,7 @@ Structural counts combine L3 and L4 (400 and 320 tasks); certificates cover ever
 \end{table*}
 
 \subsection{Chain Validators}
+\label{app:chain-validators}
 The three validators run on every fixture, using only the tables that the direct operation and its chain read.
 \emph{Equivalence} executes both implementations and requires equal outputs and equal final states.
 \emph{Necessity} requires that every step changes the execution workspace, that the final step alone returns the direct operation's output and declares the target postcondition, and that all stage outputs differ.
@@ -548,6 +550,7 @@ The \emph{shortcut} check runs every other direct operation of the domain on the
 L3 requests additionally pass grounding and operation-name checks at generation, and L4 operations pass the specification layer in Table~\ref{tab:l4-build-checks}.
 
 \subsection{Reachability Certificates}
+\label{app:certificates}
 The search runs breadth-first over sequences of visible environment calls, up to six calls, the environment-call limit of the harness.
 A first call takes the request arguments or the arguments of any resource row that belongs to the called operation.
 Every later call is a sub-operation that receives an output produced earlier on the same path, mirroring reference passing in the harness.
@@ -639,38 +642,3 @@ Recognizing that the goal cannot be reached is separate from undoing an action t
 \let\theHtable\mainTableAnchor
 \setcounter{table}{\value{mainlasttable}}
 \input{sections/appendix_mechanisms}
-
-\section{Comparison with Related Benchmarks}
-\label{app:benchmark-comparison}
-Table~\ref{tab:benchmark-comparison} compares the reachability-related design of AvaBench with the tool-use benchmarks discussed in Section~\ref{sec:related}.
-
-\begin{table*}[!t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}p{0.26\textwidth}*{6}{>{\centering\arraybackslash}X}@{}}
-\toprule
-& BFCL & ToolSandbox & ToolBeHonest & When2Call & ToolMaze & \\
-Evaluation Dimension & \citeauthor{patil2025bfcl} & \citeauthor{lu2025toolsandbox} & \citeauthor{zhang2024toolbehonest} & \citeauthor{ross2025when2call} & \citeauthor{zhu2026toolmaze} & \textbf{Ours} \\
-& (\citeyear{patil2025bfcl}) & (\citeyear{lu2025toolsandbox}) & (\citeyear{zhang2024toolbehonest}) & (\citeyear{ross2025when2call}) & (\citeyear{zhu2026toolmaze}) & \\
-\midrule
-Environment-grounded tasks & $\triangle$ & $\triangle$ & --- & $\checkmark$ & $\triangle$ & $\checkmark$ \\
-Controlled solution paths & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\checkmark$ & $\checkmark$ \\
-Explicit unreachable tasks & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
-Certified reachability labels & --- & --- & --- & --- & --- & $\checkmark$ \\
-Position-controlled omissions & --- & --- & --- & $\times$ & --- & $\checkmark$ \\
-Successful non-goal updates & --- & --- & $\times$ & $\times$ & --- & $\checkmark$ \\
-\bottomrule
-\end{tabularx}
-\par\smallskip
-\begin{minipage}{\textwidth}
-\footnotesize\RaggedRight
-$\checkmark$: explicitly covered; $\triangle$: partial coverage; $\times$: outside the evaluated protocol; ---: not explicitly reported.
-Reachability labels in AvaBench are deterministically verified for every task and condition over the tool implementations.
-The bottom two rows denote dedicated contrasts: varying the missing step's position for the same goal, and executing a valid state update that does not fulfill that goal.
-\end{minipage}
-\caption{Reachability-related design in tool-use benchmarks.}
-\label{tab:benchmark-comparison}
-\end{table*}
-

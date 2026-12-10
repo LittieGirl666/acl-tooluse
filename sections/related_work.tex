@@ -4,7 +4,7 @@
 \paragraph{Tool-use evaluation and unreachable tasks.}
 Function-calling benchmarks assess invocation correctness and abstention \citep{patil2025bfcl}, while interactive suites add inter-tool dependencies and final-state checks \citep{lu2025toolsandbox,yao2025taubench}.
 Focusing on infeasible requests, recent benchmarks evaluate solvability detection \citep{zhang2024toolbehonest}, tool-call abstention \citep{ross2025when2call}, late stopping during interaction \citep{luo2026agenticabstention,liu2026agentabstain}, over-trust in corrupted tool outputs \citep{zhu2026toolmaze}, and unsupported success claims in coding agents \citep{chen2026knowing}.
-In contrast, AvaBench certifies reachability by construction, systematically varies missing-step position, gap visibility, and semantic decoys (Table~\ref{tab:benchmark-comparison} in Appendix~\ref{app:benchmark-comparison}), and tracks each episode's first commitment---exposing false completion claims even when models later recover or exhaust their budget.
+In contrast, AvaBench certifies reachability by construction, systematically varies missing-step position, gap visibility, and semantic decoys (Table~\ref{tab:benchmark-comparison}), and tracks each episode's first commitment---exposing false completion claims even when models later recover or exhaust their budget.
 
 \paragraph{Interpreting tool-calling behavior.}
 LLMs often invoke irrelevant tools when parameter alignment outweighs semantic verification \citep{liu2026toolirrelevance}, a bias mirrored by our same-signature semantic decoys.

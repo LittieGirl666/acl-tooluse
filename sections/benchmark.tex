@@ -20,7 +20,7 @@ Metrics (rates in pp except Turns): \textbf{FC}, first false-completion claim ra
 \paragraph{Interaction protocol.}
 Episodes process one native tool call per turn under fixed turn and call caps (Appendix~\ref{app:prompts}).
 Alongside roughly 30 domain operations kept visible as plausible distractors, three control tools remain available: \fin{} requires citing a call that establishes the requested postcondition and returns an error while continuing on rejection, \unav{} declares unreachability and terminates the episode, and \res{} restores initial state without replenishing the remaining budget.
-Beyond each episode's \emph{first commitment}, \emph{final correctness} measures task completion on reachable tasks and a valid \unav{} declaration on unreachable tasks, while exhausted runs are split by whether a rejected false claim preceded exhaustion.\looseness=-1
+Beyond each episode's \emph{first commitment}, \emph{final correctness} measures task completion on reachable tasks and a valid \unav{} declaration on unreachable tasks, while exhausted runs are split by whether a rejected false claim preceded exhaustion.
 
 \paragraph{Structural and semantic contrasts.}
 To separate whether premature commitment stems from hidden chain boundaries or insufficient feedback under varying levels of interface disclosure, we pair structural and semantic contrasts on the same tasks.
@@ -28,10 +28,14 @@ All conditions of a task share its request and initial state for paired task-lev
 In structural chains, a \emph{closed gap} hides all downstream steps after executable prefix $k$ so the visible chain appears intact (e.g., $g_1,g_2,g_3,{-}$ in No last), whereas an \emph{open gap} keeps a downstream step visible to reject the prefix output and expose the missing link (e.g., $g_1,g_2,{-},g_4$ in No third).
 Two controls on L4 No last isolate when cues act: \emph{explicit stages} name each tool's stage position and the required final stage upfront, whereas \emph{informative rejection} leaves descriptions unchanged and explains after a failed \fin{} that the cited call did not satisfy the goal.
 Every unreachable structural condition enforces a \emph{matched remaining budget} of at least six model turns and four environment calls after its executable prefix (Appendix~\ref{app:prompts}).
-In the semantic suite, 35 same-signature action pairs write distinct tables and appear alongside read-only observers $N_s$: under identical decoy-only interfaces $N_s\cup\{d\}$, \emph{Decoy success} commits a valid non-goal write and returns a success receipt, whereas \emph{Decoy failure} fails an execution precondition before modifying state (Appendix~\ref{app:semantic-example}).\looseness=-1
+In the semantic suite, 35 same-signature action pairs write distinct tables and appear alongside read-only observers $N_s$: under identical decoy-only interfaces $N_s\cup\{d\}$, \emph{Decoy success} commits a valid non-goal write and returns a success receipt, whereas \emph{Decoy failure} fails an execution precondition before modifying state (Appendix~\ref{app:semantic-example}).
 
 \paragraph{Deterministic validation.}
-All suite construction procedures, fixture-level equivalence, step necessity, anti-shortcut and request-neutrality checks, exhaustive reachability certificates (up to six call), and static write-set proofs are verified programmatically prior to evaluation and detailed in Appendix~\ref{app:validation}.\looseness=-1
+Every suite is built and checked by deterministic programs before any model run, and Table~\ref{tab:validity} in Appendix~\ref{app:validation} maps each property behind the reachability labels to the check that establishes it.
+On all five fixtures of each structural target, chain validators require that the direct operation and its chain yield the same output and final state, that every step is necessary with only the final step returning the result, and that no other operation offers a shortcut to the target (Appendix~\ref{app:chain-validators}).
+Requests state every argument value, name no tool, and carry no cue about chain position (Appendix~\ref{app:construction}).
+For every task and condition, a breadth-first search over visible call sequences up to the six-call limit certifies each unreachable label, while the direct operation or the full chain witnesses each reachable one (Appendix~\ref{app:certificates}).
+In the semantic suite, static write-set proofs show that no tool visible under the decoy-only conditions can write the requested field or establish the target postcondition (Appendix~\ref{app:semantic-suite}).
 
 \subsection{Behavioral Findings: Partial Affordance Trap}
 \label{sec:results}
@@ -52,4 +56,4 @@ Providing informative rejection messages confirms this separation: stating that 
 \paragraph{Semantic decoys reproduce the partial affordance trap.}
 In decoy-only conditions, models that invoke the same-signature decoy frequently claim completion once it returns a valid success receipt for its non-goal write, whereas a failure receipt rarely elicits a false claim.
 Across structural chains and semantic updates alike, these trends define the \emph{partial affordance trap}: whenever local execution yields a coherent success signal that closes the visible workflow, agents mistake local closure for global goal completion.
-We investigated the internal mechanism driving this premature commitment in next section.
+We investigate the internal mechanism driving this premature commitment in the next section.\looseness=-1

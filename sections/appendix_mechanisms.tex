@@ -1,7 +1,7 @@
 \section{Mechanism Details and Complete Results}
 \label{app:mechanisms}
 
-This appendix gives the implementation of the analysis in Section~\ref{sec:mechanisms} and its complete single-decision and episode results (Tables~\ref{tab:stage3-single} and~\ref{tab:stage3-episodes}).
+This appendix gives the implementation of the analysis in Section~\ref{sec:mechanisms} and the selected-layer readout companion to Figure~\ref{fig:mechanism} (Figure~\ref{fig:mechanism-appendix}; causal intervention outcomes appear in Table~\ref{tab:stage3-interventions}).
 
 \subsection{Replay Contexts and Readouts}
 \label{app:mechanism-contexts}
@@ -42,29 +42,8 @@ Replies without a tool call count as no commitment.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_mechanism_appendix.pdf}
-\caption{Complete two-model spatiotemporal, coupling, and causal evidence for Qwen3.5-27B and Qwen3-8B across held-out L4 and semantic contexts.
-\textbf{(a--b)} Matched-history closure shift $\Delta s(\mathbf{h})$ along $\mathbf{d}_{\mathrm{done}}$ across normalized layer depth (decile bins and continuous curves with intervention bands shaded).
-\textbf{(c)} Selected-layer readout matrix pairing completion score $s(\mathbf{h})$ with unedited \fin{} probability across controlled L4 steps and semantic receipts.
-\textbf{(d)} Direct coupling between $s(\mathbf{h})$ and \fin{} probability in Qwen3.5-27B across controlled L4 states.
-\textbf{(e--f)} Closed-loop amplification on open-gap L4 No third and clamping against norm-matched $\mathbf{d}_{\mathrm{prog}}$ and random controls on closed-gap L4 No last and reachable Full chains.}
+\caption{Selected-layer readout matrix and state--commitment coupling for Qwen3.5-27B and Qwen3-8B across held-out L4 and semantic contexts.
+\textbf{(a)} Selected-layer readout matrix pairing completion score $s(\mathbf{h})$ with unedited \fin{} probability across controlled L4 steps and semantic receipts.
+\textbf{(b)} Direct coupling between $s(\mathbf{h})$ and \fin{} probability in Qwen3.5-27B across controlled L4 states.}
 \label{fig:mechanism-appendix}
 \end{figure*}
-
-\begin{table*}[!t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\input{explainability/mechanism/tables/stage3_single}
-\caption{Single decisions on held-out test contexts: share of contexts whose chosen action is \fin{} (\%), unedited $\to$ edited.
-Controls are edits of the same size along $\mathbf{d}_{\mathrm{prog}}$ and three random directions (mean of the three for clamps; range over all four controls for adds). $^{\dagger}$True completion.}
-\label{tab:stage3-single}
-\end{table*}
-
-\begin{table*}[!t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\input{explainability/mechanism/tables/stage3_episodes}
-\caption{Full episodes: first false completion (\%), unedited $\to$ edited, with discordant pairs (unedited only / edited only) and exact McNemar $p$. $^{\ddagger}$Final correctness (\%) on reachable tasks.}
-\label{tab:stage3-episodes}
-\end{table*}

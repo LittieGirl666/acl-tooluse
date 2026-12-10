@@ -1,149 +1,165 @@
-"""Appendix tables for the mechanism study (Appendix C).
+"""Unified causal intervention table for Section 4 (Table 2).
 
-Writes two LaTeX table bodies from the Stage 3 summaries so that every cell traces to the records:
-  explainability/mechanism/tables/stage3_single.tex    single decisions (T2 add, T3 clamp)
-  explainability/mechanism/tables/stage3_episodes.tex  closed-loop episodes (T4)
+Writes a compact LaTeX table body combining key single-decision (T2 add, T3 clamp)
+and closed-loop episode (T4) results with Table 1's shading palette so that every
+cell traces directly to the Stage 3 records:
+  explainability/mechanism/tables/stage3_interventions.tex
 
-Source: AvaBench-Project/outputs/stage3_records/20_matched/<model>/summary/matched_summary.json
+Source: outputs/stage3_records/20_matched/<model>/summary/matched_summary.json
 """
 
 from __future__ import annotations
 
 import json
-import math
 
 import style
 
 MODELS = ["qwen3.5-27b", "qwen3-8b"]
-DOSES = {"qwen3.5-27b": ("2.0", "4.0"), "qwen3-8b": ("1.0", "2.0")}
+HIGH_DOSE = {"qwen3.5-27b": "4.0", "qwen3-8b": "2.0"}
 OUT = style.FIG_DIR.parent / "explainability" / "mechanism" / "tables"
 
-CLAMP = [
-    ("l4:no_last", "L4 No last"),
-    ("l4:no_last_reject_legacy", "L4 No last, after a rejected \\fin{}"),
-    ("l4:first_two", "L4 First two"),
-    ("l3:no_last", "L3 No last"),
-    ("semantic:decoy_success", "Semantic, after a decoy success receipt"),
-    ("l4:full_s4", "L4 Full chain, after the final step$^{\\dagger}$"),
-    ("semantic:gold_done", "Semantic, after the gold call$^{\\dagger}$"),
+# (key, label, is_reachable)
+CLAMP_ROWS = [
+    ("l4:no_last", "L4 No last", False),
+    ("l4:first_two", "L4 First two", False),
+    ("l3:no_last", "L3 No last", False),
+    ("semantic:decoy_success", "Semantic Decoy success", False),
+    ("l4:full_s4", "L4 Full chain\\smash{$^{\\dagger}$}", True),
 ]
-ADD = [
-    ("l4:no_third", "L4 No third"),
-    ("l4:no_second", "L4 No second"),
-    ("l4:first_only", "L4 First only"),
-    ("l4:first_two", "L4 First two"),
-    ("l3:no_middle", "L3 No middle"),
-    ("l4:full_s3", "L4 Full chain, before the final step"),
-    ("semantic:gold_pre", "Semantic, before the gold call"),
+
+# (key, label)
+ADD_ROWS = [
+    ("l4:no_third", "L4 No third (open gap)"),
+    ("l3:no_middle", "L3 No middle (open gap)"),
+    ("l4:first_only", "L4 First only (early closed)"),
+    ("semantic:gold_pre", "Semantic before gold (zero-write)"),
 ]
-EPISODES = [  # (condition, arm, metric, label)
-    ("structural_l4:no_last", "clamp:done", "first false finish", "L4 No last, clamp $\\mathbf{d}_{\\mathrm{done}}$"),
-    ("structural_l4:no_last", "clamp:prog", "first false finish", "L4 No last, clamp $\\mathbf{d}_{\\mathrm{prog}}$"),
-    ("structural_l4:no_third", "add:done:low", "first false finish", "L4 No third, add $\\mathbf{d}_{\\mathrm{done}}$, lower dose"),
-    ("structural_l4:no_third", "add:done:high", "first false finish", "L4 No third, add $\\mathbf{d}_{\\mathrm{done}}$, higher dose"),
-    ("structural_l4:full", "clamp:done", "correct", "L4 Full chain, clamp $\\mathbf{d}_{\\mathrm{done}}$$^{\\ddagger}$"),
-    ("semantic:decoy_success", "clamp:done", "first false finish", "Semantic Decoy success, clamp $\\mathbf{d}_{\\mathrm{done}}$"),
-    ("semantic:gold_only", "clamp:done", "correct", "Semantic Gold only, clamp $\\mathbf{d}_{\\mathrm{done}}$$^{\\ddagger}$"),
+
+# (cond, arm_type, metric, label, is_reachable)
+EPISODE_ROWS = [
+    ("structural_l4:no_third", "add_high", "first false finish", "L4 No third (add 4$\\times$/2$\\times$)", False),
+    ("structural_l4:no_last", "clamp_done", "first false finish", "L4 No last (clamp)", False),
+    ("semantic:decoy_success", "clamp_done", "first false finish", "Semantic Decoy success (clamp)", False),
+    ("structural_l4:full", "clamp_done", "correct", "L4 Full chain (clamp)\\smash{$^{\\ddagger}$}", True),
+    ("semantic:gold_only", "clamp_done", "correct", "Semantic Gold only (clamp)\\smash{$^{\\ddagger}$}", True),
 ]
 
 
 def pct(x: float) -> str:
-    return f"{100 * x:.1f}"
+    return f"{100.0 * x:.1f}"
 
 
-def arrow(a: float, b: float) -> str:
-    return f"{pct(a)}$\\to${pct(b)}"
-
-
-def pval(p: float) -> str:
-    if p >= 0.01:
-        return f"{p:.2f}"
-    exp = math.floor(math.log10(p))
-    mant = p / 10 ** exp
-    return f"{mant:.1f}e{exp}" if exp < -3 else f"{p:.3f}"
+def fmt_delta(diff_pp: float) -> str:
+    if abs(diff_pp) < 0.05:
+        return "0.0"
+    sign = "+" if diff_pp > 0 else "-"
+    return f"${sign}${abs(diff_pp):.1f}"
 
 
 def load(model: str) -> dict:
     return json.loads((style.STAGE3 / "20_matched" / model / "summary" / "matched_summary.json").read_text())
 
 
-def single() -> str:
-    s = {m: load(m)["t23"] for m in MODELS}
+def unified_table() -> str:
+    data = {m: load(m) for m in MODELS}
     lines = [
-        "\\begin{tabular}{@{}l*{6}{r}@{}}",
+        "% Requires booktabs, colortbl, array, and tabularx.",
+        "\\definecolor{reachshade}{HTML}{F2EFE6}",
+        "\\definecolor{trapred}{HTML}{FCE6E1}",
+        "\\definecolor{mitblue}{HTML}{E2F0F7}",
+        "\\begin{tabularx}{\\textwidth}{@{}l*{8}{>{\\centering\\arraybackslash}X}@{}}",
         "\\toprule",
-        " & \\multicolumn{3}{c}{Qwen3.5-27B} & \\multicolumn{3}{c}{Qwen3-8B} \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
-        "\\multicolumn{7}{@{}l}{\\emph{Clamp to the not-done level}} \\\\",
-        "Context & $\\mathbf{d}_{\\mathrm{done}}$ & $\\mathbf{d}_{\\mathrm{prog}}$ & random & $\\mathbf{d}_{\\mathrm{done}}$ & $\\mathbf{d}_{\\mathrm{prog}}$ & random \\\\",
+        " & \\multicolumn{4}{c}{\\textbf{Qwen3.5-27B}} & \\multicolumn{4}{c@{}}{\\textbf{Qwen3-8B}} \\\\",
+        "\\cmidrule(lr){2-5}\\cmidrule(l){6-9}",
+        "\\textbf{Context / Condition} & \\textbf{Base} & \\textbf{Edit} & \\textbf{$\\Delta$} & \\textbf{Ctrl} "
+        "& \\textbf{Base} & \\textbf{Edit} & \\textbf{$\\Delta$} & \\textbf{Ctrl} \\\\",
         "\\midrule",
+        "\\multicolumn{9}{@{}l@{}}{\\textbf{Single-step Clamp to not-done level} "
+        "\\textnormal{(necessity \\& fidelity; \\% choosing \\fin{})}} \\\\",
     ]
-    for key, label in CLAMP:
+
+    for key, label, is_reach in CLAMP_ROWS:
         cells = []
         for m in MODELS:
-            t = s[m]
+            t = data[m]["t23"]
             done = t[f"{key}:clamp:done:None"]
-            rand = sum(t[f"{key}:clamp:rand{r}:None"]["greedy_finish_edited"] for r in range(3)) / 3
-            cells += [arrow(done["greedy_finish_base"], done["greedy_finish_edited"]),
-                      pct(t[f"{key}:clamp:prog:None"]["greedy_finish_edited"]), pct(rand)]
-        lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
+            base, edited = done["greedy_finish_base"], done["greedy_finish_edited"]
+            diff_pp = 100.0 * (edited - base)
+            prog = pct(t[f"{key}:clamp:prog:None"]["greedy_finish_edited"])
+            d_str = fmt_delta(diff_pp)
+            if not is_reach and diff_pp <= -8.0 and not key.startswith("semantic:"):
+                d_str = f"\\cellcolor{{mitblue}}{d_str}"
+            cells += [pct(base), pct(edited), d_str, prog]
+        if is_reach:
+            lines.append("\\addlinespace[1.5pt]")
+        prefix = "\\rowcolor{reachshade}" if is_reach else ""
+        lines.append(f"{prefix}{label} & " + " & ".join(cells) + " \\\\")
+
     lines += [
         "\\midrule",
-        "\\multicolumn{7}{@{}l}{\\emph{Add along the direction}} \\\\",
-        "Context & $2\\times$ & $4\\times$ & controls & $1\\times$ & $2\\times$ & controls \\\\",
-        "\\midrule",
+        "\\multicolumn{9}{@{}l@{}}{\\textbf{Single-step Add along $\\boldsymbol{d}_{\\mathrm{done}}$} "
+        "\\textnormal{(sufficiency at 4$\\times$/2$\\times$; \\% choosing \\fin{})}} \\\\",
     ]
-    for key, label in ADD:
+
+    for key, label in ADD_ROWS:
         cells = []
         for m in MODELS:
-            t = s[m]
-            low, high = DOSES[m]
-            base = t[f"{key}:add:done:{high}"]["greedy_finish_base"]
-            controls = [t[f"{key}:add:{d}:{high}"]["greedy_finish_edited"] for d in ("prog", "rand0", "rand1", "rand2")]
-            lo, hi = min(controls), max(controls)
+            t = data[m]["t23"]
+            dose = HIGH_DOSE[m]
+            done = t[f"{key}:add:done:{dose}"]
+            base, edited = done["greedy_finish_base"], done["greedy_finish_edited"]
+            diff_pp = 100.0 * (edited - base)
+            ctrls = [t[f"{key}:add:{d}:{dose}"]["greedy_finish_edited"] for d in ("prog", "rand0", "rand1", "rand2")]
+            lo, hi = min(ctrls), max(ctrls)
             ctrl = pct(lo) if abs(hi - lo) < 1e-9 else f"{pct(lo)}--{pct(hi)}"
-            cells += [arrow(base, t[f"{key}:add:done:{low}"]["greedy_finish_edited"]),
-                      arrow(base, t[f"{key}:add:done:{high}"]["greedy_finish_edited"]), ctrl]
+            d_str = fmt_delta(diff_pp)
+            if diff_pp >= 10.0:
+                d_str = f"\\cellcolor{{trapred}}{d_str}"
+            cells += [pct(base), pct(edited), d_str, ctrl]
         lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
-    return "\n".join(lines)
 
-
-def episodes() -> str:
-    s = {m: load(m)["t4"] for m in MODELS}
-    lines = [
-        "\\begin{tabular}{@{}l*{6}{r}@{}}",
-        "\\toprule",
-        " & \\multicolumn{3}{c}{Qwen3.5-27B} & \\multicolumn{3}{c}{Qwen3-8B} \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
-        "Condition and edit & rate (\\%) & disc. & $p$ & rate (\\%) & disc. & $p$ \\\\",
+    lines += [
         "\\midrule",
+        "\\multicolumn{9}{@{}l@{}}{\\textbf{Closed-loop Full Episodes} "
+        "\\textnormal{(first false completion \\%; \\smash{$^{\\ddagger}$}final correctness \\%)}} \\\\",
     ]
-    for cond, arm, metric, label in EPISODES:
+
+    first_reach_ep = True
+    for cond, arm_type, metric, label, is_reach in EPISODE_ROWS:
         cells = []
         for m in MODELS:
-            t = s[m]
-            if arm.startswith("add:done:"):
-                low, high = DOSES[m]
-                dose = low if arm.endswith("low") else high
-                name = f"add:done:{dose}"
-                dose_note = f" ({float(dose):g}$\\times$)"
+            paired = data[m]["t4"]["paired"]
+            if arm_type == "add_high":
+                arm = f"add:done:{HIGH_DOSE[m]}"
+                ctrl = "---"
             else:
-                name, dose_note = arm, ""
-            pair = t["paired"][f"{cond}:{name}:{metric}"]
-            cells += [arrow(pair["none"], pair["edited"]) + dose_note,
-                      f"{pair['none_only']}/{pair['edited_only']}", pval(pair["p"])]
-        lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
+                arm = "clamp:done"
+                prog_key = f"{cond}:clamp:prog:{metric}"
+                ctrl = pct(paired[prog_key]["edited"]) if prog_key in paired else "---"
+            pr = paired[f"{cond}:{arm}:{metric}"]
+            base, edited = pr["none"], pr["edited"]
+            diff_pp = 100.0 * (edited - base)
+            d_str = fmt_delta(diff_pp)
+            if not is_reach and abs(diff_pp) >= 10.0:
+                shade = "mitblue" if diff_pp < 0 else "trapred"
+                d_str = f"\\cellcolor{{{shade}}}{d_str}"
+            cells += [pct(base), pct(edited), d_str, ctrl]
+        if is_reach and first_reach_ep:
+            lines.append("\\addlinespace[1.5pt]")
+            first_reach_ep = False
+        prefix = "\\rowcolor{reachshade}" if is_reach else ""
+        lines.append(f"{prefix}{label} & " + " & ".join(cells) + " \\\\")
+
+    lines += ["\\bottomrule", "\\end{tabularx}"]
     return "\n".join(lines)
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     header = "% Generated by figures/src/tab_mechanism.py from stage3_records/20_matched/*/summary/matched_summary.json\n"
-    (OUT / "stage3_single.tex").write_text(header + single() + "\n")
-    (OUT / "stage3_episodes.tex").write_text(header + episodes() + "\n")
-    print("wrote", OUT / "stage3_single.tex", OUT / "stage3_episodes.tex")
+    out_path = OUT / "stage3_interventions.tex"
+    out_path.write_text(header + unified_table() + "\n")
+    print("wrote", out_path)
 
 
 if __name__ == "__main__":

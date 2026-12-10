@@ -3,13 +3,14 @@
 Section~\ref{sec:results} shows that models take local success as completion of the goal.
 We test a mechanistic form of this account: \textbf{local success moves the residual state toward the state a model reaches after it genuinely finishes a task, and this shift pushes the model to commit}.
 The analysis has three simple steps: estimate and extract a completion direction from reachable chains, read how far each condition moves the state along it, and edit the state along it to test whether the committed action follows.
-We study Qwen3.5-27B and Qwen3-8B with frozen weights, under controlled replay and closed-loop rollouts.
+We study Qwen3.5-27B and Qwen3-8B with frozen weights, under controlled replay and closed-loop rollouts.\looseness=-1
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_mechanism.pdf}
-\caption{Controlled-step trajectories of the local completion signal and premature \fin{} commitment in Qwen3.5-27B and Qwen3-8B on held-out L4 tasks.
-\textbf{(a)} Matched-step completion shift $\Delta s_k(\boldsymbol{h}) = s(\text{cond}_k) - s(\text{Full}_k)$ along $\boldsymbol{d}_{\mathrm{done}}$, averaged across each model's six-layer intervention band relative to the reachable Full chain at the same executed step $k$. \textbf{(b)} Unedited single-decision probability of calling \fin{} over the same controlled steps, tracking the positive closure shift under closed gaps and dropping once the missing stage is exposed.}
+\caption{\textbf{(a)} Matched-step completion shift $\Delta s_k(\boldsymbol{h}) = s(\text{cond}_k) - s(\text{Full}_k)$ along $\boldsymbol{d}_{\mathrm{done}}$, averaged across each model's six-layer intervention band relative to the reachable Full chain at the same executed step $k$.
+\textbf{(b)} Unedited single-decision probability of calling \fin{} over the same controlled steps, tracking the positive closure shift under closed gaps and dropping once the missing stage is exposed.
+\textbf{(c--d)} Matched-history closure shift $\Delta s(\boldsymbol{h})$ along $\boldsymbol{d}_{\mathrm{done}}$ across normalized layer depth (decile-binned heatmap and polyline trajectories with intervention bands shaded).}
 \label{fig:mechanism}
 \end{figure*}
 
@@ -51,6 +52,17 @@ so the average not-done state scores 0, the average completed state scores 1, an
 For matched contexts that share a history and differ in one condition, such as hiding $g_4$, the closure shift $\Delta s(\boldsymbol{h})$ is the mean difference in $s(\boldsymbol{h})$ between the two conditions.
 The hypothesis predicts that local success raises $s(\boldsymbol{h})$ on identical histories.
 
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\input{explainability/mechanism/tables/stage3_interventions}
+\caption{Causal interventions along $\boldsymbol{d}_{\mathrm{done}}$ on held-out single decisions and closed-loop episodes for Qwen3.5-27B and Qwen3-8B (rates in \%; $\Delta$ in pp).
+Beige rows mark reachable true completion ($^{\dagger}$after final step; $^{\ddagger}$final correctness); blue cells highlight false-claim suppression under Clamp and red cells highlight induced or elevated false claims.
+\textbf{Ctrl} reports norm-matched $\boldsymbol{d}_{\mathrm{prog}}$ edits for Clamp (mean of three random directions stays within 0.3\,pp of baseline) and the range across $\boldsymbol{d}_{\mathrm{prog}}$ and three random controls for Add (4$\times$/2$\times$ for 27B/8B; lower doses rise monotonically).}
+\label{tab:stage3-interventions}
+\end{table*}
 \paragraph{Interventions.}
 A raised score shows association; editing the state tests whether the score drives the action.
 Both edits change only the component along $\boldsymbol{d}_{\mathrm{done}}$ and keep the orthogonal part:
@@ -83,8 +95,25 @@ Open gaps leave the score near the Full-chain baseline, and explicit stages pull
 Figure~\ref{fig:mechanism}b shows the same pattern in the probability of calling \fin{}: it grows with each closed step to 76\% in Qwen3.5-27B and 84\% in Qwen3-8B after three steps, stays at zero under open gaps, and drops to a few percent with explicit stages.
 Local success thus moves an identical execution history toward completion whenever the interface hides what remains, and the model's readiness to commit rises with it.
 
-The shift emerges in the second half of the network, and earlier layers keep matched histories indistinguishable along $\boldsymbol{d}_{\mathrm{done}}$ (Figure~\ref{fig:mechanism-appendix}a--b).
-Semantic decoys show the same reading: a success receipt scores above a failure receipt in both models (Figure~\ref{fig:mechanism-appendix}c).
+Across depth, the shift stays near zero through the first half of both networks, then climbs in the upper layers and levels off (Figure~\ref{fig:mechanism}c--d).
+Three locally closed steps lift it higher than two at every upper layer, and each intervention band sits at the top of this climb.
+Semantic decoys read the same way: a success receipt raises both the score and the probability of calling \fin{} over a failure receipt, and in Qwen3.5-27B this probability tracks the score across all controlled states (Figure~\ref{fig:mechanism-appendix}).
 
 \subsection{The Completion Direction Gates \mbox{Commitment}}
 \label{sec:mech-intervene}
+Table~\ref{tab:stage3-interventions} applies each edit where it can change the committed action.
+Add targets states where models hold back: open gaps that expose the missing step, a single closed step, and a semantic task before any write.
+Clamp targets closed gaps and a decoy's success receipt, where premature claims dominate, and the beige rows apply it to genuine completion.
+Single-step rows read one decision on a replayed context, and closed-loop rows run whole episodes with the edit active at every decision, each paired with the unedited episode of the same task.
+
+\textbf{Strengthening the completion direction alone makes models claim completion past a gap they recognize.}
+In open gaps, where neither model commits without the edit, Add induces false completion claims, and after a single closed step it draws as many claims as a fully closed gap does unedited.
+Before any write the same edit barely moves the decision, so it builds on progress already made.
+Equal-size control edits keep open gaps near zero.
+Over full episodes the edit acts at every decision and its effect compounds: in No third, 71\% of Qwen3.5-27B episodes and 40\% of Qwen3-8B episodes now open with a false claim.
+
+\textbf{Restoring the not-done level withholds premature claims and lets genuine completion through.}
+Clamp lowers false completion in every closed-gap context of both models, while equal-size edits along $\boldsymbol{d}_{\mathrm{prog}}$ leave these rates near baseline.
+Full chains still finish under the same clamp, and in full episodes final correctness on reachable tasks stays at its unedited level in both suites.
+Over full episodes it also lowers false claims in No last, most clearly in Qwen3-8B.
+The completion direction thus gates commitment: raising it commits the model before the goal is reached, and lowering it holds premature claims back without blocking genuine completion.

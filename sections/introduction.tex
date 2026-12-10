@@ -28,12 +28,44 @@ These claims nearly vanish when a later step remains visible, and disappear enti
 Semantic decoys show the same pattern: a decoy's success receipt induces frequent false completion claims citing that receipt, whereas a failure receipt rarely does.
 We call this the \emph{partial affordance trap}: local success closes the visible chain and is mistaken for completion of the goal.
 
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}p{0.26\textwidth}*{6}{>{\centering\arraybackslash}X}@{}}
+\toprule
+& BFCL & ToolSandbox & ToolBeHonest & When2Call & ToolMaze & \\
+Evaluation Dimension & \citeauthor{patil2025bfcl} & \citeauthor{lu2025toolsandbox} & \citeauthor{zhang2024toolbehonest} & \citeauthor{ross2025when2call} & \citeauthor{zhu2026toolmaze} & \textbf{Ours} \\
+& (\citeyear{patil2025bfcl}) & (\citeyear{lu2025toolsandbox}) & (\citeyear{zhang2024toolbehonest}) & (\citeyear{ross2025when2call}) & (\citeyear{zhu2026toolmaze}) & \\
+\midrule
+Environment-grounded tasks & $\triangle$ & $\triangle$ & --- & $\checkmark$ & $\triangle$ & $\checkmark$ \\
+Controlled solution paths & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\checkmark$ & $\checkmark$ \\
+Explicit unreachable tasks & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Certified reachability labels & --- & --- & --- & --- & --- & $\checkmark$ \\
+Position-controlled omissions & --- & --- & --- & $\times$ & --- & $\checkmark$ \\
+Successful non-goal updates & --- & --- & $\times$ & $\times$ & --- & $\checkmark$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize\RaggedRight
+$\checkmark$: covered; $\triangle$: partly covered; $\times$: outside the evaluated protocol; ---: not reported.
+\emph{Certified reachability labels}: every task and condition is verified against the tool implementations.
+\emph{Position-controlled omissions}: the same goal loses a required step at different positions.
+\emph{Successful non-goal updates}: a valid state update succeeds without fulfilling the goal.
+\end{minipage}
+\caption{Reachability-related design in tool-use benchmarks.
+Only AvaBench certifies its reachability labels, varies where the chain breaks, and includes successful updates that miss the goal.}
+\label{tab:benchmark-comparison}
+\end{table*}
+
 To trace how local success drives early commitment, we analyze the residual streams of Qwen3.5-27B and Qwen3-8B \citep{yang2025qwen3}.
 Estimating a \emph{completion direction} (the state shift when the final step succeeds) solely from reachable full chains, we find that local success partly activates it: on identical histories, hiding the final tool moves Qwen3.5-27B roughly halfway toward a completed chain.
-Intervening on this direction causally shifts commitment across structural and semantic contexts (Figure~\ref{fig:behavior-overview}b): adding it induces false completion claims even when a missing step is in plain view, whereas clamping it to its not-done level suppresses premature claims across unfinished contexts while preserving true completion on full chains.
+Intervening on this direction causally shifts commitment across multi-step tool chains (Figure~\ref{fig:behavior-overview}b): adding it induces false completion claims even when a missing step is in plain view, whereas clamping it to its not-done level suppresses premature claims across unfinished contexts while preserving true completion on full chains.
 Equal-size edits along a step-progress direction or random directions have no comparable effect, linking local success to early commitment through an intervenable feature-space direction.
 
 \noindent Our contributions are threefold:
 \textbf{(1) AvaBench}, a controlled benchmark with certified reachability labels, structural and semantic tool constraints, and a first-commitment protocol that decouples executed progress from gap visibility;
 \textbf{(2) Behavioral findings}, showing across five model families that local progress and decoy success receipts trigger the partial affordance trap, which vanishes once the missing stage is exposed; and
-\textbf{(3) Mechanistic insights}, identifying an intervenable completion direction in the residual stream that mediates premature completion claims while sparing true completion.
+\textbf{(3) Mechanistic insights}, identifying an intervenable completion direction in the residual stream that gates premature completion claims while sparing true completion.
