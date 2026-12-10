@@ -1,2 +1,13 @@
 \section{Limitations}
 \label{sec:limitations}
+AvaBench trades realism for control.
+Its eight enterprise domains are synthetic, requests follow fixed English templates, structural chains are read-only, and each semantic action writes a single field.
+How often the partial affordance trap appears with real tools, whose feedback is noisier and whose goals are less explicit, remains to be measured.
+The harness also fixes one tool call per turn and caps turns and calls, which keeps conditions comparable across models while narrowing the range of agent behaviors it covers.
+
+The behavioral results cover five frontier models, whereas the mechanistic analysis covers only Qwen3.5-27B and Qwen3-8B with thinking disabled.
+Whether proprietary models carry a similar completion signal, and how extended reasoning interacts with it, remains open.
+The analysis edits a single linear direction at the decision position and along the tool-call prefix.
+These edits show that the direction can induce and partly suppress premature commitment, without establishing it as the unique or complete cause: clamping leaves many premature claims in place, its closed-loop effect is clearest in Qwen3-8B, and after a decoy's success receipt it lowers genuine completion as well.
+
+Finally, we evaluate interface disclosure only through the controlled conditions of the benchmark, and we do not test training-based mitigations or monitoring with the completion direction.

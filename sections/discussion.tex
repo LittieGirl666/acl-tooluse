@@ -1,2 +1,16 @@
 \section{Discussion}
 \label{sec:discussion}
+
+\paragraph{Local closure links behavior to commitment gating.}
+Across five model families, reachability failures concentrate at the moment of commitment: once a visible chain ends or an invoked decoy returns a success receipt, \textbf{local closure substitutes for verifying the user's goal} (Section~\ref{sec:results}).
+In Qwen3.5-27B and Qwen3-8B, this pattern aligns with the completion direction estimated from reachable chains, extending directional analyses of steering and tool calling \citep{rimsky2024caa,arditi2024refusal,wu2026toolcalling}.
+Local success advances the upper-layer state along this direction, and editing it shifts when the model commits, \textbf{establishing an intervenable link between the partial affordance trap and early commitment}.
+
+\paragraph{Interface disclosure and first-commitment evaluation.}
+An open gap collapses false completion claims nearly to zero and explicit stages remove them completely across all five models (Table~\ref{tab:behavior-overview}), and both hold the internal state near the not-done level in the two Qwen models.
+This sensitivity points to low-cost safeguards: tool descriptions that state stage order and required postconditions, and completion handlers that verify goal postconditions before accepting \fin{}.
+Because models often withdraw rejected claims, final accuracy conceals early errors, and informative rejection raises recovery while leaving initial false claims unchanged.
+Evaluating reachability therefore calls for \textbf{measuring first commitment alongside final outcomes}, complementing studies of agentic abstention and stopping \citep{ross2025when2call,luo2026agenticabstention,liu2026agentabstain,chen2026knowing}.
+
+In both Qwen models, one direction suffices to trigger premature claims under Add and partly curb them under Clamp in multi-step chains, yet steering one subspace leaves open whether other pathways participate \citep{makelov2023subspace,zhang2024patching}.
+Clamp reduces premature claims in closed gaps without eliminating them, and in semantic tasks it lowers true completion while leaving closed-loop decoy claims uncurbed.
