@@ -418,17 +418,8 @@ The minimum fee remains 2.0 and the tax-basis adjustment remains 0.0.
 In both decoy-only conditions the goal-matching action is absent; only execution feedback and the associated state consequence differ.
 \end{promptbox}
 
-\clearpage
-
-\newcounter{mainlasttable}
-\setcounter{mainlasttable}{\value{table}}
-\let\mainTableNumber\thetable
-\let\mainTableAnchor\theHtable
-\renewcommand{\thetable}{\Alph{section}\arabic{table}}
-\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
 \section{Construction and Validation Details}
 \label{app:validation}
-\setcounter{table}{0}
 
 The two procedures below summarize how the structural and semantic suites are built and checked, and Table~\ref{tab:validity} lists the properties behind the reachability labels with the check that establishes each.
 All checks are deterministic programs run before any model run; their reports and the suite files are part of the released code.
@@ -590,7 +581,8 @@ R4 checks the requests, and R5 runs harness sessions for every operation: the fu
 Table~\ref{tab:l4-build-checks} lists the results per rule.
 Rebuilding the suite reproduces its five data files byte for byte.
 
-\setcounter{table}{0}
+\input{sections/appendix_insights}
+
 \section{Complete Behavioral Results}
 \label{app:fullresults}
 
@@ -632,13 +624,4 @@ Decoy success also leaves changes behind: 180 interactions end with the wrong ch
 Qwen accounts for 127 of these, including 38 correct declarations that leave the modified records behind.
 Recognizing that the goal cannot be reached is separate from undoing an action that should not have been taken.
 
-\clearpage
-% Restore the full column height after the Appendix B float page.
-\makeatletter
-\global\@colroom\@colht
-\global\vsize\@colht
-\makeatother
-\let\thetable\mainTableNumber
-\let\theHtable\mainTableAnchor
-\setcounter{table}{\value{mainlasttable}}
 \input{sections/appendix_mechanisms}

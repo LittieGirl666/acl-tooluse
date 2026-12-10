@@ -309,7 +309,7 @@ def plot_shift_panel(ax, sub: pd.DataFrame, title: str, *, show_ylabel: bool) ->
     if not show_ylabel:
         ax.set_yticklabels([])
     else:
-        ax.set_ylabel("Completion shift $\\Delta s_k(\\mathbf{h})$")
+        ax.set_ylabel("Completion shift $\\Delta s_k(\\boldsymbol{h})$")
     ax.set_xlabel("Executed step $k$")
     ax.set_title(title, loc="center", fontsize=style.SMALL + 0.25, fontweight="normal", color=style.INK, pad=2.5)
 
@@ -436,7 +436,7 @@ def plot_depth_polyline(ax, layers: pd.DataFrame) -> None:
     ax.set_ylim(-0.06, 0.76)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6])
     ax.set_xlabel("Normalized layer depth $l/(L{-}1)$")
-    ax.set_ylabel("$\\Delta s(\\mathbf{h})$")
+    ax.set_ylabel("$\\Delta s(\\boldsymbol{h})$")
     line_handles = [
         Line2D([], [], color=style.INK, lw=style.LINE + 0.1, ls="-", marker="o",
                ms=style.MARKER - 0.6, mfc=style.INK, mec="white", mew=0.3, label="$k{=}3$"),

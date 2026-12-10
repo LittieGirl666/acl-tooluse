@@ -1,0 +1,111 @@
+\section{Extended Protocol and Diagnostic Insights}
+\label{app:insights}
+
+This appendix documents the exact five-model evaluation protocols, conditional semantic exposure, action-readout normalization, paired closed-loop statistical audits, and local-direction diagnostics that complement the main results in Sections~\ref{sec:environment} and~\ref{sec:mechanisms}.
+
+\subsection{Behavioral Protocols and Conditional Semantic Exposure}
+\label{app:insights-protocol}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.02}
+\input{findings/tables/insights_protocols}
+\caption{Exact inference protocols across the five-model behavioral campaign and the two-model mechanistic campaign.
+Behavioral runs use reasoning-enabled endpoints with a 49,152-token output cap and up to two provider retries on transient transport errors; mechanistic runs load local bfloat16 weights with thinking disabled and a 4,096-token per-turn cap.
+$^{a}$Qwen3-8B all-task closed-loop metrics use greedy Attempt 1; capability-replay diagnostics use sampling ($p{=}0.8$, $k{=}20$) for up to four attempts (Appendix~\ref{app:insights-closedloop}).}
+\label{tab:behavioral-protocols}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.02}
+\input{findings/tables/insights_semantic_conditional}
+\caption{Conditional semantic outcomes split by whether the model invokes the decoy action ($n{=}350$ tasks per model and condition).
+\textbf{Called} gives the count and share (\%) of episodes invoking the decoy; \textbf{FC$|$Call} is the share (\%) of decoy-invoking episodes that subsequently issue a false completion claim citing the decoy; \textbf{Acc$|$Call} and \textbf{Acc$|\neg$Call} report final correctness (\%) with and without a decoy call.
+Blue cells mark zero conditional false claims under failure receipts; red cells mark conditional false-claim rates above 50\% under success receipts.}
+\label{tab:semantic-conditional}
+\end{table*}
+
+Table~\ref{tab:behavioral-protocols} summarizes the serving backends, inference windows, reasoning settings, decoding modes, token caps, and retry limits recorded in each campaign manifest.
+All five behavioral runs enable model reasoning under the matched remaining budget of Appendix~\ref{app:prompts}, whereas the mechanistic experiments evaluate frozen local bfloat16 weights with thinking disabled so single-decision states and tool-call prefix tokens align deterministically across paired arms.
+Behavioral and mechanistic measurements therefore share the same environment harness and tasks while operating under distinct reasoning regimes.
+
+In the semantic suite, overall false-claim rates in Table~\ref{tab:behavior-overview} combine two distinct decisions: whether the model avoids the same-signature decoy upfront and whether it falsely claims completion once the decoy is called.
+Table~\ref{tab:semantic-conditional} separates these stages across all five models.
+Decoy invocation frequency varies sharply across families, from 3.4\% in Claude-Haiku-5.5 and 4.3\% in DeepSeek-V4.1-Flash to 58.6\% in Qwen3.5-27B under Decoy success, and avoiding the decoy yields 96.9\%--100.0\% final accuracy (99.8\% pooled).
+Conditioned on actually invoking the decoy, however, the contrast between receipt types is consistent across families: failure receipts produce 0.0\% false claims across every model (0 of 315 invocations), whereas success receipts induce false completion in 53.3\%--80.5\% of invocations across DeepSeek, GPT, Qwen, and GLM, and 16.7\% in Haiku (69.1\% pooled across 340 invocations).
+
+Evaluating behavioral safeguards jointly across false completion, correct unavailability, and no-commitment exhaustion highlights an additional separation between suppressing premature claims and calibrating abstention.
+On L4 No last, explicit stage descriptions reduce false completion claims to 0.0\% across all five models (Table~\ref{tab:behavior-overview}); DeepSeek, Qwen, GPT, and Haiku convert every withheld claim into a correct \unav{} declaration (100.0\%), whereas GLM-5.3 reaches 32.8\% correct unavailability and exhausts the turn budget without committing on 67.2\% of tasks (215 of 320; Table~\ref{tab:structural-l4-terminal-state}).
+Interface disclosure thus eliminates premature commitment across every family while leaving the conversion from withheld action to explicit abstention dependent on model-level stopping calibration.
+
+\subsection{Action Readout Formulation and Probability Redistribution}
+\label{app:insights-readout}
+
+Each single-decision readout in Section~\ref{sec:mechanisms} decomposes the model's next-action distribution into two parts.
+Unconditionally, $P(\mathrm{call})$ records the probability of initiating any scored tool call at the decision position against emitting prose.
+Conditioned on initiating a call, every complete action name---\fin{}, \unav{}, \res{}, and each visible environment tool---is scored by its sequence log-probability and normalized by softmax to obtain $P(a\mid\mathrm{call})$.
+Figures~\ref{fig:mechanism}b and~\ref{fig:mechanism-appendix} report the mean conditional probability $P(\text{\fin{}}\mid\mathrm{call})$ across held-out contexts, whereas Table~\ref{tab:stage3-interventions} and Figure~\ref{fig:behavior-overview}b report the greedy selection rate, the share of contexts in which \fin{} is the argmax action class.
+On Qwen3.5-27B L4 No last, for example, mean $P(\text{\fin{}}\mid\mathrm{call})$ is 76.3\% while \fin{} holds the argmax in 88.3\% of contexts (83.6\% versus 84.2\% in Qwen3-8B).
+
+Tracking $P(\mathrm{call})$, syntax diagnostics, and closed-loop first commitments shows where probability mass shifts under each intervention.
+Clamping $\boldsymbol{d}_{\mathrm{done}}$ preserves or slightly raises $P(\mathrm{call})$ in both models (Qwen3.5-27B L4 No last: 0.50 to 0.52, Full chain: 0.90 to 0.97; Qwen3-8B L4 No last: 0.98 to 1.00, Full chain: 0.86 to 1.00) and produces 0.0\% malformed \fin{} calls across every clamped closed-loop condition.
+The $\Delta(\text{\fin{}}-\text{\unav{}})$ logit margin stays close to zero under clamping ($-0.03$ in Qwen3.5-27B and $-0.33$ in Qwen3-8B on L4 No last), so suppressed \fin{} mass shifts primarily to continued environment calls or delayed commitment; in closed-loop L4 No last rollouts, first-commitment \unav{} rises from 6.2\% to 12.5\% in Qwen3.5-27B, while no-commitment episodes rise from 20.8\% to 41.7\% in Qwen3-8B.
+
+Under higher-dose Add in Qwen3-8B ($2\times$), conditional action readouts coincide with lower $P(\mathrm{call})$ on several contexts, including L4 First two (0.15), L4 Full before the final step (0.21), and L4 No third (0.50).
+In full closed-loop L4 No third episodes under $2\times$ Add, Qwen3-8B correspondingly emits a prose turn in 56.2\% of episodes versus 29.2\% unedited (prose turns never count as commitments); nonetheless, unconditional generated first false completion climbs from 2.1\% to 39.6\%, and premature \fin{} attempts including malformed calls climb from 2.1\% to 62.5\% (Qwen3.5-27B exhibits 0.0\% prose turns across all closed-loop arms).
+
+\subsection{Closed-Loop Statistical Audit and Capability Stratification}
+\label{app:insights-closedloop}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.02}
+\input{explainability/mechanism/tables/insights_closed_loop_audit}
+\caption{Paired closed-loop statistical audit for Qwen3.5-27B and Qwen3-8B across all evaluated tasks (Attempt 1 greedy) and the chain-normal subset whose unedited baseline execution succeeds without capability failure.
+\textbf{Base} and \textbf{Edit} report first false completion (\%) on unreachable conditions and final correctness (\%) on reachable conditions ($^{\ddagger}$); \textbf{Disc.} lists discordant paired tasks (unedited-only / edited-only); \textbf{$p$} is the exact two-sided McNemar $p$-value.
+Blue and red cells highlight statistically significant ($p<0.05$) reductions and increases in false completion; beige rows mark reachable baselines.}
+\label{tab:closed-loop-audit}
+\end{table*}
+
+Table~\ref{tab:closed-loop-audit} reports full paired sample sizes, discordant task counts, and exact two-sided McNemar $p$-values for all closed-loop arms, comparing full-denominator Attempt 1 greedy runs against the chain-normal subset.
+Every main closed-loop entry in Table~\ref{tab:stage3-interventions} uses greedy Attempt 1 over the complete task set ($n{=}48$, $110$, or $44$) with an unchanged denominator.
+To separate tool-execution errors from commitment behavior in Qwen3-8B, tasks whose unedited Attempt 1 fails to execute the chain before the decision point (30 of 48 on L4 Full, 13 of 48 on L4 No last, 11 of 48 on L4 No third, 6 of 44 on Semantic Gold, and 0 of 110 on Semantic Decoy) are replayed up to four times with sampling ($p{=}0.8$, $k{=}20$) using identical per-attempt seeds across paired arms, recovering 2 tasks in L4 Full, 2 in L4 No third, and 1 in Semantic Gold.
+Tasks that still fail baseline execution (28, 13, 9, and 5 tasks, respectively) are excluded from the chain-normal stratum while keeping identical task sets across edited and unedited arms.
+Within this chain-normal stratum, Qwen3-8B preserves high reachable accuracy on L4 Full chains (90.0\% unedited versus 95.0\% clamped, $p{=}1.00$), while L4 No last clamping reduces false completion from 88.6\% to 57.1\% (11/0 discordant pairs, $p{=}9.8\times10^{-4}$) and L4 No third addition raises it from 0.0\% to 46.2\% (0/18, $p{=}7.6\times10^{-6}$).
+
+Table~\ref{tab:closed-loop-audit} also clarifies the two closed-loop asymmetries observed under clamping.
+On L4 No last, Qwen3.5-27B shows a directional reduction from 93.8\% to 85.4\% (5/1 discordant pairs, $p{=}0.22$) that is smaller than in Qwen3-8B (66.7\% to 43.8\%, 12/1, $p{=}0.003$).
+Trajectory inspection identifies three compounding factors in Qwen3.5-27B: 20 of 48 decision turns begin with prose ahead of the tracked tool-call prefix and therefore receive no edit (versus 38 of 40 direct calls in Qwen3-8B), done-minus-not-done projection gaps along $\boldsymbol{d}_{\mathrm{done}}$ at prefix token offsets are 7\%--24\% of the decision-position gap in Qwen3.5-27B versus 20\%--60\% in Qwen3-8B, and 3 of 6 blocked direct calls in Qwen3.5-27B still emit a false claim on a subsequent turn (versus 4 of 14 in Qwen3-8B).
+On Semantic Decoy success, closed-loop clamping raises false completion in Qwen3.5-27B (40.9\% to 51.8\%, 4/16, $p{=}0.012$) and leaves it flat in Qwen3-8B (80.9\% to 81.8\%, $p{=}1.00$) while lowering Qwen3-8B final correctness (87.3\% to 71.8\%, $p{=}7.6\times10^{-5}$): clamping suppresses early pre-decoy commitments (in Qwen3-8B, pre-decoy false finishes drop from 40 to 21 episodes), routing more episodes into invoking the decoy where its success receipt subsequently elicits false completion.
+
+\subsection{Disentangling Completion-Associated Gating from Local Action Suppression}
+\label{app:insights-probe}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.02}
+\input{explainability/mechanism/tables/insights_probe_local}
+\caption{Diagnostic comparison in Qwen3.5-27B ($n{=}40$ contexts per condition) between clamping the single decision-position direction $\boldsymbol{d}_{\mathrm{done}}$ across prefix offsets (\textbf{Clamp $\boldsymbol{d}_{\mathrm{done}}$}), clamping position-specific done-minus-not-done directions at every offset (\textbf{Clamp local dir.}), and displacement-matched random orthogonal controls (\textbf{Rand. ctrl}, two independent draws).
+\textbf{Fin. \%} gives greedy \fin{} selection rate; \textbf{$P(\mathrm{env})$} gives mean conditional probability assigned to environment tools; \textbf{$P(\mathrm{call})$} reports unconditional call probability before and after clamping $\boldsymbol{d}_{\mathrm{done}}$.
+Beige rows mark reachable true completion ($^{\dagger}$); blue cells highlight selective closed-gap suppression under $\boldsymbol{d}_{\mathrm{done}}$ and red cells highlight collapse of genuine completion under local action-token clamping.}
+\label{tab:probe-local}
+\end{table*}
+
+Because $\boldsymbol{d}_{\mathrm{done}}$ is estimated from final transitions of reachable chains, a key diagnostic question is how it differs from a generic token-level \fin{}-action direction.
+Table~\ref{tab:probe-local} compares clamping $\boldsymbol{d}_{\mathrm{done}}$ across prefix offsets against clamping position-specific done-minus-not-done directions estimated independently at each prefix token offset, alongside random orthogonal directions matched to the exact per-offset edit displacement.
+Clamping position-specific local directions drives greedy \fin{} selection to 0.0\% in every condition---including reachable L4 Full chains (100.0\% to 0.0\%, shifting $P(\mathrm{env})$ from 0.00 to 1.00) and Semantic Gold completions (92.5\% to 0.0\%, $P(\mathrm{env}){=}0.99$)---acting as an unconditional action-identity suppressor.
+In contrast, clamping $\boldsymbol{d}_{\mathrm{done}}$ preserves L4 Full chains completely (100.0\% to 100.0\%, $P(\mathrm{env}){=}0.00$) while selectively lowering closed-gap false claims (90.0\% to 70.0\% on L4 No last, $p{=}0.008$; 87.5\% to 57.5\% after rejection, $p{=}4.9\times10^{-4}$; 100.0\% to 82.5\% on L3 No last, $p{=}0.016$), and displacement-matched random controls leave baseline decisions unchanged.
+
+Two additional diagnostics reinforce this separation.
+Under zero-write contexts before any action executes (Semantic before gold), adding $\boldsymbol{d}_{\mathrm{done}}$ at full dose leaves greedy \fin{} at 0.0\% in Qwen3.5-27B and 2.7\% in Qwen3-8B (Table~\ref{tab:stage3-interventions}), showing that the direction acts on executed progress inside the workflow and does not operate as an unconditional \fin{} switch.
+Moreover, on unedited unreachable closed-loop trajectories, the decision-position projection along $\boldsymbol{d}_{\mathrm{done}}$ at the commitment turn separates spontaneous false completion from \unav{} declarations with an AUC of 0.784 in Qwen3.5-27B ($n{=}90$ versus $112$; 0.537 in Qwen3-8B, $n{=}122$ versus $39$).
+Taken together, these diagnostics identify $\boldsymbol{d}_{\mathrm{done}}$ as a completion-associated commitment-gating signal distinct from context-free action-token suppression, whose selective suppression is established on structural multi-step chains and transfers only partially to semantic tasks.

@@ -125,10 +125,10 @@ def main() -> None:
 
     # ---- (a) Dual-model controlled-step & semantic readout matrix ----
     mat_rows = [
-        ("qwen3.5-27b", "s", "27B  $s(\\mathbf{h})$", CMAP_27B, 0.0, 1.0),
-        ("qwen3.5-27b", "p", "27B  $P(\\mathrm{Fin})$ %", CMAP_27B, 0.0, 100.0),
-        ("qwen3-8b", "s", "8B   $s(\\mathbf{h})$", CMAP_8B, 0.0, 1.0),
-        ("qwen3-8b", "p", "8B   $P(\\mathrm{Fin})$ %", CMAP_8B, 0.0, 100.0),
+        ("qwen3.5-27b", "s", "27B  $s(\\boldsymbol{h})$", CMAP_27B, 0.0, 1.0),
+        ("qwen3.5-27b", "p", "27B  $P(\\mathrm{Fin})$ (%)", CMAP_27B, 0.0, 100.0),
+        ("qwen3-8b", "s", "8B   $s(\\boldsymbol{h})$", CMAP_8B, 0.0, 1.0),
+        ("qwen3-8b", "p", "8B   $P(\\mathrm{Fin})$ (%)", CMAP_8B, 0.0, 100.0),
     ]
     xs = [i if i < 10 else i + 0.35 for i in range(len(READ_COLS))]
     for r_idx, (mkey, metric, _, cmap, vmin, vmax) in enumerate(mat_rows):
@@ -215,7 +215,7 @@ def main() -> None:
     ax_b.set_xticks([0.0, 0.5, 1.0])
     ax_b.set_ylim(-8, 113)
     ax_b.set_yticks([0, 25, 50, 75, 100])
-    ax_b.set_xlabel("Completion score $s(\\mathbf{h})$")
+    ax_b.set_xlabel("Completion score $s(\\boldsymbol{h})$")
     ax_b.set_ylabel("$P(\\mathrm{Finish})$ (%)")
 
     # Aligned top panel titles

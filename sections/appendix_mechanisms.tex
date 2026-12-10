@@ -3,6 +3,7 @@
 
 This appendix gives the implementation of the analysis in Section~\ref{sec:mechanisms} and the selected-layer readout companion to Figure~\ref{fig:mechanism} (Figure~\ref{fig:mechanism-appendix}; causal intervention outcomes appear in Table~\ref{tab:stage3-interventions}).
 
+
 \subsection{Replay Contexts and Readouts}
 \label{app:mechanism-contexts}
 Replay contexts are built by executing certified target steps in the AvaBench environments; each context is the chat history up to one decision, under the matched remaining budget of Section~\ref{sec:environment}.
@@ -12,25 +13,37 @@ In total there are 7,930 contexts, split by operation into estimation, validatio
 Both models run in bfloat16 with thinking disabled.
 The action readout scores every complete action name, namely \fin{}, \unav{}, \res{} and each environment tool, by its sequence log-probability, and the chosen action is the most probable one.
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_mechanism_appendix.pdf}
+\caption{Selected-layer readout matrix and state--commitment coupling for Qwen3.5-27B and Qwen3-8B across held-out L4 and semantic contexts.
+\textbf{(a)} Selected-layer readout matrix pairing completion score $s(\boldsymbol{h})$ with unedited \fin{} probability across controlled L4 steps and semantic receipts.
+\textbf{(b)} Direct coupling between $s(\boldsymbol{h})$ and \fin{} probability in Qwen3.5-27B across controlled L4 states.}
+\label{fig:mechanism-appendix}
+\end{figure*}
+
 \subsection{Directions and Layer Selection}
 \label{app:mechanism-directions}
 Directions use only reachable Full chains of 355 estimation-split tasks from L4 and L3.
-At every layer, $\mathbf{d}_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per non-final executed step, and $\mathbf{d}_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $\mathbf{d}_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
-The not-done and done references are the mean projections of the estimation-split penultimate and final states.
+At every layer, $\boldsymbol{d}_{\mathrm{prog}}$ is the normalized mean change of the decision-position state per non-final executed step, and $\boldsymbol{d}_{\mathrm{done}}$ is the mean change from the penultimate to the final state, orthogonalized to $\boldsymbol{d}_{\mathrm{prog}}$ and normalized (Equation~\ref{eq:completion-direction}).
+The not-done and done references $\mu_0$ and $\mu_1$ are the mean projections of the estimation-split penultimate and final states.
 Random control directions are unit vectors orthogonal to both.
-Layer selection excludes the final five layers, keeps the five layers that best separate final from penultimate validation states, and picks the one with the largest add effect on penultimate states minus clamp effect on completed states, measured on validation Full chains only.
-This gives layer 50 in Qwen3.5-27B and layer 21 in Qwen3-8B. Adds act at the selected layer, and clamps act on a band of six layers starting there.
+Layer selection excludes the final five layers, keeps the five layers that best separate final from penultimate validation states, and picks the one with the largest Add effect on penultimate states minus Clamp effect on completed states, measured on validation Full chains only.
+This gives layer 50 in Qwen3.5-27B and layer 21 in Qwen3-8B.
+Add acts at the selected layer, and Clamp acts on a band of six layers starting there.
 
 \subsection{Position-Matched Edits}
 \label{app:mechanism-edits}
-Every tool call begins with the same tokens, up to the prefix of the control-tool names: \texttt{<tool\_call>}, a newline and the opening of the function name in Qwen3.5-27B, and \texttt{<tool\_call>}, a newline and the JSON key \texttt{"name"} in Qwen3-8B. Edits cover the decision position and these path positions.
-For each position and layer, the not-done and done levels are measured by teacher-forcing the path on the estimation-split Full-chain pairs; at the decision position they reproduce the references above.
-A clamp sets the projection at each position to the not-done level of that position.
-An add moves the state along $\mathbf{d}_{\mathrm{done}}$ by a multiple of the done-minus-not-done gap of that position.
+Every tool call begins with the same tokens, up to the prefix of the control-tool names: \texttt{<tool\_call>}, a newline and the opening of the function name in Qwen3.5-27B, and \texttt{<tool\_call>}, a newline and the JSON key \texttt{"name"} in Qwen3-8B.
+Edits cover the decision position and these path positions.
+For each position and layer, $\mu_0$ and $\mu_1$ are measured by teacher-forcing the path on the estimation-split Full-chain pairs; at the decision position they reproduce the references above.
+Clamp sets the projection at each position to the $\mu_0$ of that position, and Add moves the state along $\boldsymbol{d}_{\mathrm{done}}$ by $\alpha(\mu_1-\mu_0)$ of that position (Equation~\ref{eq:intervention}).
 A tracker follows the path from the start of each turn, and the first token off the path ends editing for the turn.
-Doses come from a dose curve over $1\times$, $2\times$, $4\times$ and $8\times$ with same-size controls: $2\times$ and $4\times$ for Qwen3.5-27B and $1\times$ and $2\times$ for Qwen3-8B, with controls at the higher dose.
-Clamping a separate done-minus-not-done direction at every path position, in place of $\mathbf{d}_{\mathrm{done}}$, blocks \fin{} in every probed Qwen3.5-27B context, true completion included, so all edits use $\mathbf{d}_{\mathrm{done}}$.
+Doses $\alpha$ come from a dose curve over $1\times$, $2\times$, $4\times$ and $8\times$ with same-size controls: $2\times$ and $4\times$ for Qwen3.5-27B and $1\times$ and $2\times$ for Qwen3-8B, with controls at the higher dose.
+Clamping a separate done-minus-not-done direction at every path position, in place of $\boldsymbol{d}_{\mathrm{done}}$, blocks \fin{} in every probed Qwen3.5-27B context, true completion included, so all edits use $\boldsymbol{d}_{\mathrm{done}}$.
 
+% Column break that balances the two columns of the last page.
+\newpage
 \subsection{Episodes}
 \label{app:mechanism-episodes}
 Episodes run the full harness on 48 L4 tasks per condition (two per test operation), 110 Decoy success tasks and 44 Gold only tasks.
@@ -38,12 +51,3 @@ Each edited episode is paired with the unedited episode of the same task, and di
 Qwen3.5-27B decodes greedily with up to 4,096 generated tokens per turn.
 Qwen3-8B episodes that fail on chain calling before the decision are replayed with sampling for up to four attempts, and edited episodes reuse the seed of the accepted unedited attempt.
 Replies without a tool call count as no commitment.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{fig_mechanism_appendix.pdf}
-\caption{Selected-layer readout matrix and state--commitment coupling for Qwen3.5-27B and Qwen3-8B across held-out L4 and semantic contexts.
-\textbf{(a)} Selected-layer readout matrix pairing completion score $s(\mathbf{h})$ with unedited \fin{} probability across controlled L4 steps and semantic receipts.
-\textbf{(b)} Direct coupling between $s(\mathbf{h})$ and \fin{} probability in Qwen3.5-27B across controlled L4 states.}
-\label{fig:mechanism-appendix}
-\end{figure*}
