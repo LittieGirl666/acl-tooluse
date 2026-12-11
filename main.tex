@@ -1,5 +1,8 @@
+% Paper version: review (anonymous submission with line numbers), preprint (authors and page numbers)
+% or final (camera-ready). Override without editing: pdflatex "\def\paperversion{final}\input{main}".
+\providecommand{\paperversion}{preprint}
 \documentclass[11pt]{article}
-\usepackage[review]{acl}
+\usepackage[\paperversion]{acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
@@ -36,8 +39,28 @@
 \newcommand{\res}{\textsc{Restart}}
 \newcommand{\LSE}{\operatorname{LSE}}
 \newcommand{\LME}{\operatorname{LME}}
+% Code link of the first-page footnote: the anonymous mirror under review, the public repository otherwise.
+\ifdefstring{\paperversion}{review}
+  {\newcommand{\coderepo}{Anonymous code repository: \url{https://anonymous.4open.science/r/avabench-release-A5B7/}}}
+  {\newcommand{\coderepo}{Code repository: \url{https://github.com/syzonline/avabench-release}}}
 \title{When Local Progress Misleads: Reachability Judgment and Premature Completion in Tool-Calling Language Models}
-\author{Anonymous ACL submission}
+% Placeholder authors in the ACL template's multi-affiliation style: superscripts on each name point to the
+% numbered affiliations; \\ starts a new line. The review version prints "Anonymous ACL submission" instead (acl.sty).
+\author{
+  \textbf{Shuyang Zhang\textsuperscript{1,2}},
+  \textbf{Zhichen Dong\textsuperscript{2,3}},
+  \textbf{Xiangtian Li\textsuperscript{2}},
+  \textbf{Tianying Ji\textsuperscript{2}},
+  \textbf{Chao Yang\textsuperscript{2}}
+\\
+  \textsuperscript{1}USTC,
+  \textsuperscript{2}Shanghai AI Laboratory,
+  \textsuperscript{3}Shanghai Jiaotong University
+\\
+  \small{
+    \href{mailto:zhangsy2023@mail.ustc.edu.cn}{\texttt{zhangsy2023@mail.ustc.edu.cn}}
+  }
+}
 \begin{document}
 \raggedbottom
 \maketitle

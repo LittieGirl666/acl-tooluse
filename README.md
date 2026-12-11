@@ -1,10 +1,13 @@
 # AvaBench: ACL paper
 
-LaTeX sources of the AvaBench paper (ACL format, anonymous review mode).
+LaTeX sources of the AvaBench paper (ACL format).
+`\paperversion` at the top of `main.tex` selects the version: `review` (anonymous, line numbers, for submission),
+`preprint` (authors, page numbers) or `final` (camera-ready).
+The author block and the code link in the first-page footnote follow the switch.
 
 | Path | Contents |
 |---|---|
-| `main.tex`, `acl.sty`, `acl_natbib.bst` | ACL template; the style files and preamble stay unchanged |
+| `main.tex`, `acl.sty`, `acl_natbib.bst` | ACL template; the style files and preamble stay unchanged apart from the version switch and author block |
 | `sections/` | Paper text, one file per section and appendix |
 | `references.bib` | Bibliography |
 | `figures/` | Figure PDFs; `figures/src/` scripts and shared style; `figures/data/` plotted numbers |

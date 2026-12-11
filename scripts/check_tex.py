@@ -3,11 +3,12 @@
 
 Errors (exit 1):
   - acl.sty or acl_natbib.bst differs from the ACL release used by the paper
-  - main.tex no longer loads the ACL style in review mode
+  - main.tex no longer loads the ACL style through its version switch, or the switch names no ACL version
   - a citation key is missing from references.bib
   - a \\ref target has no \\label
 Warnings (reported only): contrast and hedging phrases in sections/*.tex, which the paper's
 style avoids except in quoted model input.
+Note: the version main.tex builds (review, preprint or final); the ACL submission needs review.
 
   python3 scripts/check_tex.py
 """
@@ -24,7 +25,9 @@ TEMPLATE = {
     "acl.sty": "19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de",
     "acl_natbib.bst": "6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e",
 }
-REQUIRED_LINES = [r"\documentclass[11pt]{article}", r"\usepackage[review]{acl}"]
+REQUIRED_LINES = [r"\documentclass[11pt]{article}", r"\usepackage[\paperversion]{acl}"]
+VERSION = re.compile(r"^\\providecommand\{\\paperversion\}\{([^}]*)\}", re.MULTILINE)
+VERSIONS = ("review", "preprint", "final")
 CITE = re.compile(r"\\(?:cite|citep|citet|citealp|citealt|citeauthor|citeyear|citeyearpar|nocite)\*?"
                   r"(?:\[[^\]]*\]){0,2}\{([^}]*)\}")
 REF = re.compile(r"\\(?:ref|eqref|pageref|autoref|cref|Cref)\{([^}]*)\}")
@@ -53,6 +56,10 @@ def main() -> int:
     for line in REQUIRED_LINES:
         if line not in main_tex:
             errors.append("main.tex no longer contains %s" % line)
+    version = VERSION.search(main_tex)
+    version = version.group(1).strip() if version else None
+    if version not in VERSIONS:
+        errors.append("main.tex must set \\paperversion to one of %s" % ", ".join(VERSIONS))
 
     bib = set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", (REPO / "references.bib").read_text()))
     labels, refs, cites = set(), [], []
@@ -80,6 +87,8 @@ def main() -> int:
         print("  style: " + w)
     for e in errors:
         print("  error: " + e)
+    if version in VERSIONS and version != "review":
+        print("  note: main.tex builds the %s version; switch \\paperversion to review for submission" % version)
     print("tex check: %d citations, %d references; %d errors, %d style notes"
           % (len(cites), len(refs), len(errors), len(warnings)))
     return 1 if errors else 0

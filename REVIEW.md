@@ -11,7 +11,8 @@ their GitHub connectors. Review the diff of the pull request; leave the rest of 
    with the "Numbers and sources" table of the pull request. Flag any statement without a source.
 2. **Consistency.** A changed number must agree everywhere it appears: abstract, introduction, results, mechanism
    section, appendix text, captions and tables.
-3. **Template.** `acl.sty`, `acl_natbib.bst`, the `main.tex` preamble and the `[review]` option stay unchanged.
+3. **Template.** `acl.sty`, `acl_natbib.bst` and the `main.tex` preamble stay unchanged, apart from the version switch
+   `\paperversion` (`review`, `preprint` or `final`) and the author block. The ACL submission is built with `review`.
 4. **Citations.** Every key exists in `references.bib`. A new entry must come from a DOI, ACL Anthology or arXiv record,
    and the cited paper must state what the text attributes to it.
 5. **Style.** Concise text that states facts and findings. Flag:
@@ -55,3 +56,6 @@ Do not propose new experiments or rewrite unchanged text.
 Model keys in file paths: `deepseek-v4.1-flash`, `glm-5.3`, `qwen3.5-27b`, `gpt-6-luna`, `claude-haiku-5-5`; Stage 3
 uses `qwen3.5-27b` and `qwen3-8b`. The paper's condition names map to the `condition_id` values of the case
 tables in `figures/src/tab_behavior.py` (for example, No last is `sub-operations-no-last`).
+
+Arxiv Endorsement: 3GN9CO
+https://arxiv.org/auth/endorse
